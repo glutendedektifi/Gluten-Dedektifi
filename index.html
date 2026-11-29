@@ -8,11 +8,8 @@
     <meta name="google-site-verification" content="OArqvvslfpSel8d40VEN0Dgc5xB4xRpsqlqCcS1pX5k">
 
     <title>Gluten Dedektifi | Çölyak ve Glutensiz Ürün Rehberi</title>
-
     <meta name="description" content="Gluten Dedektifi; çölyak hastaları ve gluten hassasiyeti bulunan bireyler için gıda, ilaç ve glutensiz mekân bilgilerine ulaşmayı kolaylaştıran ücretsiz bir rehberdir.">
-
     <meta name="keywords" content="Gluten Dedektifi, çölyak, glutensiz ürünler, gluten sorgulama, glutensiz gıda, ilaç bilgileri, glutensiz mekanlar">
-
     <meta name="author" content="Gluten Dedektifi">
     <meta name="robots" content="index, follow">
 
@@ -39,10 +36,12 @@
 
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <header class="bg-slate-900 shadow-sm py-6 px-4 text-white">
+    <!-- ÜST BAŞLIK -->
+    <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 shadow-md py-6 px-4 text-white">
         <div class="max-w-4xl mx-auto text-center">
+
             <a href="./" class="inline-block">
-                <h1 class="text-2xl md:text-3xl font-bold text-emerald-400">
+                <h1 class="text-2xl md:text-3xl font-bold text-blue-200">
                     Gluten Dedektifi
                 </h1>
             </a>
@@ -52,23 +51,30 @@
             </p>
 
             <nav class="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
-                <a href="./" class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+
+                <a href="./"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
                     Ana Sayfa
                 </a>
 
-                <a href="glutensiz-mekanlar.html" class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                <a href="glutensiz-mekanlar.html"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
                     Glutensiz Mekânlar
                 </a>
 
-                <a href="mekan-oner.html" class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                <a href="mekan-oner.html"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
                     Mekân Öner
                 </a>
+
             </nav>
         </div>
     </header>
 
+    <!-- ANA İÇERİK -->
     <main class="max-w-2xl mx-auto w-full px-4 py-8 flex-grow">
 
+        <!-- GENEL BİLGİLENDİRME -->
         <div style="
             width: 100%;
             max-width: 600px;
@@ -93,7 +99,7 @@
             </p>
         </div>
 
-        <!-- MAVİ TONLU ARAMA ÇUBUĞU -->
+        <!-- MAVİ ARAMA ÇUBUĞU -->
         <div class="relative mb-6">
             <input
                 type="text"
@@ -108,18 +114,21 @@
             </span>
         </div>
 
+        <!-- DURUM BİLGİSİ -->
         <div id="durumMetni" class="text-center text-sm text-slate-500 mb-6">
             Veriler yükleniyor, lütfen bekleyin...
         </div>
 
+        <!-- ARAMA SONUÇLARI -->
         <div id="sonucListesi" class="space-y-3"></div>
 
-        <!-- GLUTENSİZ MEKÂNLAR KARTI -->
+        <!-- GLUTENSİZ MEKÂNLAR KEŞİF KARTI -->
         <section class="mt-10 mb-4">
             <a href="glutensiz-mekanlar.html"
                class="block rounded-2xl overflow-hidden shadow-sm border border-blue-100 bg-gradient-to-r from-blue-950 to-blue-700 hover:shadow-lg transition-all">
 
                 <div class="p-6 md:p-8 flex items-center justify-between gap-4">
+
                     <div>
                         <span class="text-blue-200 text-xs font-semibold tracking-wider">
                             GLUTENSİZ YAŞAM REHBERİ
@@ -142,12 +151,14 @@
                     <div class="text-5xl md:text-6xl shrink-0">
                         📍
                     </div>
+
                 </div>
             </a>
         </section>
 
     </main>
 
+    <!-- YASAL BİLGİLENDİRME -->
     <section class="max-w-2xl mx-auto w-full px-4 pb-6">
         <div class="legal-notice">
             <p>
@@ -166,6 +177,7 @@
         </div>
     </section>
 
+    <!-- ALT BİLGİ -->
     <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-200 mt-auto bg-white">
         Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
     </footer>
@@ -188,7 +200,7 @@
         }
     </style>
 
-    <!-- ARAMA SİSTEMİ: CSV DOSYALARI KORUNDU -->
+    <!-- JAVASCRIPT ARAMA SİSTEMİ -->
     <script>
         let tumVeriler = [];
 
@@ -207,6 +219,7 @@
 
                 if (ilacResponse && ilacResponse.ok) {
                     const ilacText = await ilacResponse.text();
+
                     birlesikVeri = birlesikVeri.concat(
                         ilacText.split(/\r?\n/)
                     );
@@ -214,6 +227,7 @@
 
                 if (gidaResponse && gidaResponse.ok) {
                     const gidaText = await gidaResponse.text();
+
                     birlesikVeri = birlesikVeri.concat(
                         gidaText.split(/\r?\n/)
                     );
@@ -239,7 +253,7 @@
                     `Toplam ${tumVeriler.length} kayıt yüklendi. Arama yapabilirsiniz.`;
 
                 durumEl.classList.add(
-                    "text-emerald-600",
+                    "text-blue-600",
                     "font-medium"
                 );
 
@@ -258,6 +272,7 @@
         const aramaInput = document.getElementById("aramaInput");
 
         aramaInput.addEventListener("input", (e) => {
+
             const aranan = e.target.value
                 .trim()
                 .toLocaleLowerCase('tr-TR');
@@ -272,6 +287,7 @@
             const eslesenler = [];
 
             for (let i = 0; i < tumVeriler.length; i++) {
+
                 const kelimeler = tumVeriler[i].kelimeler;
 
                 if (kelimeler.some(kelime =>
@@ -284,6 +300,7 @@
             }
 
             if (eslesenler.length === 0) {
+
                 const mesaj = document.createElement("div");
 
                 mesaj.className =
@@ -293,10 +310,12 @@
                     "Aradığınız kriterlere uygun sonuç bulunamadı.";
 
                 sonucListesi.appendChild(mesaj);
+
                 return;
             }
 
             eslesenler.forEach(item => {
+
                 const kart = document.createElement("div");
 
                 kart.className =
@@ -307,6 +326,7 @@
                 urunMetni.className =
                     "font-medium text-slate-700 break-words";
 
+                // CSV verisi HTML olarak çalıştırılmaz.
                 urunMetni.textContent = item;
 
                 const etiket = document.createElement("span");
@@ -321,6 +341,7 @@
 
                 sonucListesi.appendChild(kart);
             });
+
         });
     </script>
 
