@@ -5,62 +5,80 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Google Doğrulama Kodu -->
     <meta name="google-site-verification" content="OArqvvslfpSel8d40VEN0Dgc5xB4xRpsqlqCcS1pX5k" />
 
-    <!-- SEO Etiketleri -->
     <title>Gluten Dedektifi | Çölyak ve Glutensiz Ürün Rehberi</title>
 
-    <meta name="description" content="Gluten Dedektifi, çölyak hastaları ve gluten hassasiyeti bulunan bireyler için gıda ve ilaç bilgilerini aramayı kolaylaştıran ücretsiz bir bilgilendirme rehberidir.">
+    <meta name="description" content="Gluten Dedektifi, çölyak hastaları ve gluten hassasiyeti bulunan bireyler için gıda, ilaç ve glutensiz mekân bilgilerine ulaşmayı kolaylaştıran ücretsiz bir rehberdir.">
 
-    <meta name="keywords" content="Gluten Dedektifi, çölyak, glutensiz ürünler, gluten sorgulama, glutensiz gıda, ilaç bilgileri">
+    <meta name="keywords" content="Gluten Dedektifi, çölyak, glutensiz ürünler, gluten sorgulama, glutensiz gıda, ilaç bilgileri, glutensiz mekanlar">
 
     <meta name="author" content="Gluten Dedektifi">
-
     <meta name="robots" content="index, follow">
 
-    <link rel="canonical" href="https://ilginada.github.io/Gluten-Dedektifi/">
+    <link rel="canonical" href="https://glutendedektifi.github.io/Gluten-Dedektifi/">
 
-    <!-- Sosyal Medya SEO -->
     <meta property="og:title" content="Gluten Dedektifi">
-    <meta property="og:description" content="Çölyak ve glutensiz ürün bilgileri için ücretsiz arama rehberi.">
+    <meta property="og:description" content="Çölyak ve glutensiz yaşam için ürün, ilaç ve mekân rehberi.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ilginada.github.io/Gluten-Dedektifi/">
+    <meta property="og:url" content="https://glutendedektifi.github.io/Gluten-Dedektifi/">
     <meta property="og:locale" content="tr_TR">
 
-    <!-- Google Site Adı Tanımlaması -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Gluten Dedektifi",
         "alternateName": "GlutenDedektifi",
-        "url": "https://ilginada.github.io/Gluten-Dedektifi/"
+        "url": "https://glutendedektifi.github.io/Gluten-Dedektifi/"
     }
     </script>
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Üst Başlık -->
+    <!-- ÜST BAŞLIK -->
     <header class="bg-slate-900 shadow-sm py-6 px-4 text-white">
-        <div class="max-w-2xl mx-auto text-center">
-            <h1 class="text-2xl md:text-3xl font-bold text-emerald-400">
-                Gluten Dedektifi
-            </h1>
+        <div class="max-w-4xl mx-auto text-center">
+
+            <a href="./" class="inline-block">
+                <h1 class="text-2xl md:text-3xl font-bold text-emerald-400">
+                    Gluten Dedektifi
+                </h1>
+            </a>
+
             <p class="text-sm text-slate-300 mt-1">
-                Gıda ve ilaç bilgilerini tek arama çubuğundan sorgulayın
+                Glutensiz yaşam için bilgi ve keşif platformu
             </p>
+
+            <!-- NAVİGASYON -->
+            <nav class="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
+
+                <a href="./"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                    Ana Sayfa
+                </a>
+
+                <a href="glutensiz-mekanlar.html"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                    Glutensiz Mekânlar
+                </a>
+
+                <a href="mekan-oner.html"
+                   class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                    Mekân Öner
+                </a>
+
+            </nav>
         </div>
     </header>
 
-    <!-- Ana İçerik -->
+    <!-- ANA İÇERİK -->
     <main class="max-w-2xl mx-auto w-full px-4 py-8 flex-grow">
 
-        <!-- Genel Bilgilendirme -->
+        <!-- GENEL BİLGİLENDİRME -->
         <div style="
             width: 100%;
             max-width: 600px;
@@ -85,7 +103,7 @@
             </p>
         </div>
 
-        <!-- Arama Çubuğu -->
+        <!-- ARAMA ÇUBUĞU -->
         <div class="relative mb-6">
             <input
                 type="text"
@@ -100,17 +118,17 @@
             </span>
         </div>
 
-        <!-- Durum Bilgisi -->
+        <!-- DURUM BİLGİSİ -->
         <div id="durumMetni" class="text-center text-sm text-slate-500 mb-6">
             Veriler yükleniyor, lütfen bekleyin...
         </div>
 
-        <!-- Arama Sonuçları -->
+        <!-- ARAMA SONUÇLARI -->
         <div id="sonucListesi" class="space-y-3"></div>
 
     </main>
 
-    <!-- Yasal Bilgilendirme -->
+    <!-- YASAL BİLGİLENDİRME -->
     <section class="max-w-2xl mx-auto w-full px-4 pb-6">
         <div class="legal-notice">
             <p>
@@ -129,12 +147,12 @@
         </div>
     </section>
 
-    <!-- Alt Bilgi -->
+    <!-- ALT BİLGİ -->
     <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-200 mt-auto bg-white">
         Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
     </footer>
 
-    <!-- Yasal Bilgilendirme Tasarımı -->
+    <!-- YASAL BİLGİLENDİRME TASARIMI -->
     <style>
         .legal-notice {
             width: 100%;
@@ -153,7 +171,7 @@
         }
     </style>
 
-    <!-- JavaScript Arama Sistemi -->
+    <!-- JAVASCRIPT ARAMA SİSTEMİ -->
     <script>
         let tumVeriler = [];
 
