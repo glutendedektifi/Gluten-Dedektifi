@@ -1,95 +1,118 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mekân Öner | Gluten Dedektifi</title>
+    <meta name="description" content="Glutensiz ve çölyak dostu mekânları Gluten Dedektifi ile paylaşın.">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
     <header class="bg-slate-900 text-white py-6 px-4 text-center">
-        <h1 class="text-2xl font-bold text-emerald-400">
-            Gluten Dedektifi
-        </h1>
+        <h1 class="text-2xl font-bold text-emerald-400">Gluten Dedektifi</h1>
         <p class="text-sm text-slate-300 mt-1">
             Glutensiz mekânları birlikte keşfedelim.
         </p>
     </header>
 
     <main class="max-w-xl mx-auto px-4 py-10">
-
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
 
-            <h2 class="text-xl font-bold mb-2">
-                Mekân Öner
-            </h2>
+            <h2 class="text-xl font-bold mb-2">Mekân Öner</h2>
 
             <p class="text-sm text-slate-500 mb-6">
-                Bildiğiniz glutensiz veya çölyak dostu mekânları
-                bizimle paylaşabilirsiniz.
+                Bildiğiniz glutensiz veya çölyak dostu mekânları bizimle paylaşabilirsiniz.
             </p>
 
             <form id="mekanForm" class="space-y-5">
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">
+                    <label class="block text-sm font-medium mb-2" for="place_name">
                         Mekân Adı *
                     </label>
-                    <input type="text" name="place_name" required
+                    <input
+                        id="place_name"
+                        type="text"
+                        name="place_name"
+                        required
                         maxlength="120"
-                        class="w-full border border-slate-300 rounded-xl p-3">
+                        class="w-full border border-slate-300 rounded-xl p-3"
+                        placeholder="Mekânın adı">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">
+                    <label class="block text-sm font-medium mb-2" for="description">
                         Açıklama
                     </label>
-                    <textarea name="description" maxlength="1200"
+                    <textarea
+                        id="description"
+                        name="description"
+                        maxlength="1200"
                         rows="4"
                         class="w-full border border-slate-300 rounded-xl p-3"
                         placeholder="Mekân ve glutensiz seçenekleri hakkında bilgi verin..."></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">
+                    <label class="block text-sm font-medium mb-2" for="address">
                         Adres
                     </label>
-                    <textarea name="address" maxlength="300"
+                    <textarea
+                        id="address"
+                        name="address"
+                        maxlength="300"
                         rows="2"
                         class="w-full border border-slate-300 rounded-xl p-3"
                         placeholder="Mekânın adresi..."></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">
+                    <label class="block text-sm font-medium mb-2" for="photo">
                         Fotoğraf *
                     </label>
-                    <input type="file" name="photo" required
+                    <input
+                        id="photo"
+                        type="file"
+                        name="photo"
+                        required
                         accept="image/jpeg,image/png,image/webp"
                         class="w-full text-sm">
                     <p class="text-xs text-slate-400 mt-1">
-                        JPG, PNG veya WEBP — En fazla 5 MB.
+                        JPG, PNG veya WEBP. En fazla 5 MB.
                     </p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">
+                    <label class="block text-sm font-medium mb-2" for="submitter_name">
                         Adınız
                     </label>
-                    <input type="text" name="submitter_name"
+                    <input
+                        id="submitter_name"
+                        type="text"
+                        name="submitter_name"
                         maxlength="80"
-                        class="w-full border border-slate-300 rounded-xl p-3">
+                        class="w-full border border-slate-300 rounded-xl p-3"
+                        placeholder="İsteğe bağlı">
                 </div>
 
-                <div id="turnstile-alani">
-                    <!-- Güvenlik doğrulaması sonraki aşamada eklenecek. -->
+                <div class="pt-2">
+                    <div
+                        class="cf-turnstile"
+                        data-sitekey="0x4AAAAAAGXdF6OfnwsQbP49">
+                    </div>
                 </div>
 
-                <button type="submit" disabled
-                    class="w-full bg-slate-400 text-white font-semibold py-3 rounded-xl cursor-not-allowed">
-                    Gönderim bağlantısı hazırlanıyor
+                <p id="formMessage" class="text-sm hidden" role="status"></p>
+
+                <button
+                    id="submitButton"
+                    type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition disabled:bg-slate-400 disabled:cursor-not-allowed">
+                    Mekânı Gönder
                 </button>
 
             </form>
@@ -100,6 +123,112 @@
 
         </div>
     </main>
+
+    <script>
+        const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
+
+        // Tarayıcıda kullanılabilen Supabase Publishable Key
+        const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
+
+        const FUNCTION_URL =
+            SUPABASE_URL + "/functions/v1/submit-place";
+
+        const form = document.getElementById("mekanForm");
+        const button = document.getElementById("submitButton");
+        const message = document.getElementById("formMessage");
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.classList.remove("hidden", "text-red-600", "text-emerald-700");
+            message.classList.add(isError ? "text-red-600" : "text-emerald-700");
+        }
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const photo = document.getElementById("photo").files[0];
+
+            if (!photo) {
+                showMessage("Lütfen bir fotoğraf seçin.", true);
+                return;
+            }
+
+            if (photo.size > 5 * 1024 * 1024) {
+                showMessage("Fotoğraf 5 MB sınırını aşamaz.", true);
+                return;
+            }
+
+            const captchaToken =
+                form.querySelector('[name="cf-turnstile-response"]')?.value;
+
+            if (!captchaToken) {
+                showMessage("Lütfen güvenlik doğrulamasını tamamlayın.", true);
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Gönderiliyor...";
+            message.classList.add("hidden");
+
+            try {
+                const formData = new FormData(form);
+
+                const response = await fetch(FUNCTION_URL, {
+                    method: "POST",
+                    headers: {
+                        "apikey": SUPABASE_KEY
+                    },
+                    body: formData
+                });
+
+                const responseText = await response.text();
+
+                let result = {};
+                try {
+                    result = responseText ? JSON.parse(responseText) : {};
+                } catch {
+                    result = { message: responseText };
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error ||
+                        result.message ||
+                        "Gönderim sırasında bir hata oluştu. Lütfen tekrar deneyin."
+                    );
+                }
+
+                showMessage(
+                    result.message ||
+                    "Öneriniz başarıyla alındı. İncelendikten sonra yayımlanacaktır."
+                );
+
+                form.reset();
+
+                if (window.turnstile) {
+                    window.turnstile.reset();
+                }
+
+            } catch (error) {
+                showMessage(
+                    error.message || "Bir bağlantı hatası oluştu.",
+                    true
+                );
+
+                if (window.turnstile) {
+                    window.turnstile.reset();
+                }
+
+            } finally {
+                button.disabled = false;
+                button.textContent = "Mekânı Gönder";
+            }
+        });
+    </script>
 
 </body>
 </html>
