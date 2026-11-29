@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glutensiz Mekânlar | Gluten Dedektifi</title>
+    <meta name="description" content="Gluten Dedektifi ile glutensiz mekânları keşfedin.">
+    <link rel="canonical" href="https://glutendedektifi.github.io/Gluten-Dedektifi/glutensiz-mekanlar.html">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+
+<header class="bg-slate-900 text-white py-6 px-4 shadow-md">
+    <div class="max-w-5xl mx-auto text-center">
+        <a href="./">
+            <h1 class="text-3xl font-bold text-blue-300">Gluten Dedektifi</h1>
+        </a>
+        <p class="text-sm text-slate-300 mt-2">Glutensiz yaşam için bilgi ve keşif platformu</p>
+
+        <nav class="flex flex-wrap justify-center gap-3 mt-6">
+            <a href="./" class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/20">Ana Sayfa</a>
+            <a href="glutensiz-mekanlar.html" class="rounded-xl bg-blue-600 px-4 py-2 text-sm">Glutensiz Mekânlar</a>
+            <a href="mekan-oner.html" class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/20">Mekân Öner</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto w-full px-4 py-10 flex-grow">
+
+    <section class="text-center mb-10">
+        <span class="inline-block bg-blue-100 text-blue-800 rounded-full px-4 py-2 text-sm font-semibold mb-4">
+            GLUTENSİZ YAŞAM REHBERİ
+        </span>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            Glutensiz Mekânları Keşfet
+        </h2>
+        <p class="text-slate-500 max-w-2xl mx-auto">
+            Glutensiz seçenekler sunan mekânları keşfedin.
+            Yeni yerler önererek bu rehberin gelişmesine katkıda bulunun.
+        </p>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-blue-100 p-6 mb-8">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Mekân Ara</h3>
+
+        <input
+            id="mekanArama"
+            type="text"
+            placeholder="Mekân, şehir veya ilçe ara..."
+            class="w-full rounded-xl border border-slate-200 px-4 py-4 outline-none focus:ring-2 focus:ring-blue-400"
+        >
+
+        <p class="text-xs text-slate-400 mt-3">
+            Onaylanan mekânlar bu alanda listelenecektir.
+        </p>
+    </section>
+
+    <section id="mekanListesi" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full bg-white border border-blue-100 rounded-2xl p-8 text-center">
+            <div class="text-4xl mb-3">📍</div>
+            <h3 class="font-bold text-slate-800 mb-2">Mekân rehberi hazırlanıyor</h3>
+            <p class="text-sm text-slate-500">
+                Onaylanan glutensiz mekânlar burada yayınlanacaktır.
+            </p>
+        </div>
+    </section>
+
+    <section class="mt-12 rounded-2xl bg-blue-50 border border-blue-100 p-7 text-center">
+        <h3 class="text-xl font-bold text-slate-900 mb-2">Bildiklerini paylaş!</h3>
+        <p class="text-slate-600 text-sm mb-5">
+            Glutensiz seçenekler sunan bir mekân biliyor musun?
+            Rehbere eklenmesi için bize önerebilirsin.
+        </p>
+        <a href="mekan-oner.html"
+           class="inline-block bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition">
+            Mekân Öner
+        </a>
+    </section>
+
+</main>
+
+<footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-400 py-6">
+    Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
+</footer>
+
+<script>
+    const arama = document.getElementById("mekanArama");
+    arama.addEventListener("input", function () {
+        // Onaylı mekân verileri bağlandığında arama burada çalışacak.
+    });
+</script>
+
+</body>
+</html>
