@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="google-site-verification" content="OArqvvslfpSel8d40VEN0Dgc5xB4xRpsqlqCcS1pX5k" />
+    <meta name="google-site-verification" content="OArqvvslfpSel8d40VEN0Dgc5xB4xRpsqlqCcS1pX5k">
 
     <title>Gluten Dedektifi | Çölyak ve Glutensiz Ürün Rehberi</title>
 
-    <meta name="description" content="Gluten Dedektifi, çölyak hastaları ve gluten hassasiyeti bulunan bireyler için gıda, ilaç ve glutensiz mekân bilgilerine ulaşmayı kolaylaştıran ücretsiz bir rehberdir.">
+    <meta name="description" content="Gluten Dedektifi; çölyak hastaları ve gluten hassasiyeti bulunan bireyler için gıda, ilaç ve glutensiz mekân bilgilerine ulaşmayı kolaylaştıran ücretsiz bir rehberdir.">
 
     <meta name="keywords" content="Gluten Dedektifi, çölyak, glutensiz ürünler, gluten sorgulama, glutensiz gıda, ilaç bilgileri, glutensiz mekanlar">
 
@@ -53,7 +53,7 @@
                 Glutensiz yaşam için bilgi ve keşif platformu
             </p>
 
-            <!-- NAVİGASYON -->
+            <!-- NAVİGASYON MENÜSÜ -->
             <nav class="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
 
                 <a href="./"
@@ -126,6 +126,40 @@
         <!-- ARAMA SONUÇLARI -->
         <div id="sonucListesi" class="space-y-3"></div>
 
+        <!-- GLUTENSİZ MEKÂNLAR KEŞİF KARTI -->
+        <section class="mt-10 mb-4">
+            <a href="glutensiz-mekanlar.html"
+               class="block rounded-2xl overflow-hidden shadow-sm border border-blue-100 bg-gradient-to-r from-blue-950 to-blue-700 hover:shadow-lg transition-all">
+
+                <div class="p-6 md:p-8 flex items-center justify-between gap-4">
+
+                    <div>
+                        <span class="text-blue-200 text-xs font-semibold tracking-wider">
+                            GLUTENSİZ YAŞAM REHBERİ
+                        </span>
+
+                        <h2 class="text-white text-xl md:text-2xl font-bold mt-2">
+                            Glutensiz Mekânları Keşfet
+                        </h2>
+
+                        <p class="text-blue-100 text-sm mt-2">
+                            Glutensiz seçenekler sunan mekânları keşfet,
+                            yeni yerler bul.
+                        </p>
+
+                        <span class="inline-block mt-5 bg-white text-blue-900 font-semibold text-sm px-5 py-2.5 rounded-xl">
+                            Mekânları Keşfet →
+                        </span>
+                    </div>
+
+                    <div class="text-5xl md:text-6xl shrink-0">
+                        📍
+                    </div>
+
+                </div>
+            </a>
+        </section>
+
     </main>
 
     <!-- YASAL BİLGİLENDİRME -->
@@ -190,6 +224,7 @@
 
                 if (ilacResponse && ilacResponse.ok) {
                     const ilacText = await ilacResponse.text();
+
                     birlesikVeri = birlesikVeri.concat(
                         ilacText.split(/\r?\n/)
                     );
@@ -197,6 +232,7 @@
 
                 if (gidaResponse && gidaResponse.ok) {
                     const gidaText = await gidaResponse.text();
+
                     birlesikVeri = birlesikVeri.concat(
                         gidaText.split(/\r?\n/)
                     );
