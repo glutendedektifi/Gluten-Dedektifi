@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetici Paneli | Gluten Dedektifi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white py-6 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+        <h1 class="text-2xl font-bold text-blue-200">Gluten Dedektifi</h1>
+        <p class="text-sm text-slate-300 mt-1">Yönetici Paneli</p>
+    </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 py-8">
+
+    <!-- GİRİŞ -->
+    <section id="loginSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto">
+        <h2 class="text-xl font-bold mb-2">Yönetici Girişi</h2>
+        <p class="text-sm text-slate-500 mb-6">Devam etmek için yönetici hesabınızla giriş yapın.</p>
+
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold mb-2" for="email">E-posta</label>
+                <input id="email" type="email" required
+                    class="w-full border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold mb-2" for="password">Şifre</label>
+                <input id="password" type="password" required
+                    class="w-full border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <button id="loginButton" type="submit"
+                class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl p-3">
+                Giriş Yap
+            </button>
+        </form>
+
+        <p id="loginMessage" class="text-sm mt-4" role="status"></p>
+    </section>
+
+    <!-- PANEL -->
+    <section id="adminSection" class="hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-bold">Mekân Önerileri</h2>
+                <p class="text-sm text-slate-500">Onay bekleyen gönderileri inceleyin.</p>
+            </div>
+
+            <button id="logoutButton"
+                class="border border-slate-300 hover:bg-slate-100 rounded-xl px-4 py-2 text-sm font-semibold">
+                Çıkış Yap
+            </button>
+        </div>
+
+        <div class="flex justify-between items-center mb-4">
+            <p id="countText" class="text-sm text-slate-500"></p>
+            <button id="refreshButton"
+                class="text-blue-800 font-semibold text-sm hover:underline">
+                Yenile
+            </button>
+        </div>
+
+        <div id="submissionsList" class="space-y-4"></div>
+        <p id="panelMessage" class="text-sm mt-4" role="status"></p>
+    </section>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginSection = document.getElementById("loginSection");
+const adminSection = document.getElementById("adminSection");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+const panelMessage = document.getElementById("panelMessage");
+const submissionsList = document.getElementById("submissionsList");
+
+function showLogin(message = "") {
+    loginSection.classList.remove("hidden");
+    adminSection.classList.add("hidden");
+    loginMessage.textContent = message;
+}
+
+function showPanel() {
+    loginSection.classList.add("hidden");
+    adminSection.classList.remove("hidden");
+    loadSubmissions();
+}
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    button.textContent = "Giriş yapılıyor...";
+    loginMessage.textContent = "";
+
+    const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+    });
+
+    button.disabled = false;
+    button.textContent = "Giriş Yap";
+
+    if (error) {
+        loginMessage.textContent = "Giriş başarısız. E-posta ve şifrenizi kontrol edin.";
+        loginMessage.className = "text-sm mt-4 text-red-600";
+        return;
+    }
+
+    showPanel();
+});
+
+async function loadSubmissions() {
+    submissionsList.innerHTML = "";
+    panelMessage.textContent = "Öneriler yükleniyor...";
+    document.getElementById("countText").textContent = "";
+
+    const { data, error } = await db
+        .from("place_submissions")
+        .select("id, place_name, description, address, photo_path, submitter_name, created_at, status")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        panelMessage.textContent = "Öneriler yüklenemedi. Yönetici yetkinizi ve tablo izinlerini kontrol edin.";
+        panelMessage.className = "text-sm mt-4 text-red-600";
+        return;
+    }
+
+    panelMessage.textContent = "";
+    document.getElementById("countText").textContent =
+        data.length + " bekleyen öneri";
+
+    if (data.length === 0) {
+        submissionsList.innerHTML = `
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+                <p class="text-slate-500">Şu anda bekleyen mekân önerisi yok.</p>
+            </div>`;
+        return;
+    }
+
+    data.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+
+        const title = document.createElement("h3");
+        title.className = "font-bold text-lg text-blue-950 mb-3";
+        title.textContent = item.place_name || "İsimsiz mekân";
+
+        const address = document.createElement("p");
+        address.className = "text-sm text-slate-600 mb-2";
+        address.textContent = "Adres: " + (item.address || "Belirtilmemiş");
+
+        const description = document.createElement("p");
+        description.className = "text-sm text-slate-700 mb-3 whitespace-pre-wrap";
+        description.textContent = item.description || "Açıklama yok.";
+
+        const submitter = document.createElement("p");
+        submitter.className = "text-xs text-slate-500 mb-2";
+        submitter.textContent = "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
+
+        const photo = document.createElement("p");
+        photo.className = "text-xs text-slate-400 mb-4 break-all";
+        photo.textContent = "Fotoğraf kaydı: " + (item.photo_path || "Yok");
+
+        const actions = document.createElement("div");
+        actions.className = "flex flex-wrap gap-3";
+
+        const approveButton = document.createElement("button");
+        approveButton.textContent = "Onayla";
+        approveButton.className = "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold";
+        approveButton.addEventListener("click", () => reviewSubmission(item.id, "approve", approveButton));
+
+        const rejectButton = document.createElement("button");
+        rejectButton.textContent = "Reddet";
+        rejectButton.className = "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
+        rejectButton.addEventListener("click", () => reviewSubmission(item.id, "reject", rejectButton));
+
+        actions.append(approveButton, rejectButton);
+        card.append(title, address, description, submitter, photo, actions);
+        submissionsList.appendChild(card);
+    });
+}
+
+async function reviewSubmission(id, action, button) {
+    const question = action === "approve"
+        ? "Bu mekân önerisini onaylamak istiyor musunuz?"
+        : "Bu mekân önerisini reddetmek istiyor musunuz?";
+
+    if (!confirm(question)) return;
+
+    button.disabled = true;
+    panelMessage.textContent = "İşlem gerçekleştiriliyor...";
+
+    const { error } = await db.rpc("admin_review_submission", {
+        p_submission_id: id,
+        p_action: action
+    });
+
+    if (error) {
+        panelMessage.textContent = "İşlem başarısız: " + error.message;
+        panelMessage.className = "text-sm mt-4 text-red-600";
+        button.disabled = false;
+        return;
+    }
+
+    panelMessage.textContent = action === "approve"
+        ? "Öneri onaylandı."
+        : "Öneri reddedildi.";
+
+    panelMessage.className = "text-sm mt-4 text-blue-800";
+    await loadSubmissions();
+}
+
+document.getElementById("refreshButton").addEventListener("click", loadSubmissions);
+
+document.getElementById("logoutButton").addEventListener("click", async function() {
+    await db.auth.signOut();
+    showLogin("Güvenli çıkış yapıldı.");
+});
+
+db.auth.onAuthStateChange((event, session) => {
+    if (session) {
+        showPanel();
+    } else {
+        showLogin();
+    }
+});
+
+(async function initialize() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        showLogin("Oturum kontrol edilemedi. Sayfayı yenileyin.");
+        return;
+    }
+
+    if (data.session) {
+        showPanel();
+    } else {
+        showLogin();
+    }
+})();
+</script>
+
+</body>
+</html>
