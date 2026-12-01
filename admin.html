@@ -175,9 +175,41 @@ console.error("Panel yükleme hatası:", error);
         submitter.className = "text-xs text-slate-500 mb-2";
         submitter.textContent = "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
 
-        const photo = document.createElement("p");
-        photo.className = "text-xs text-slate-400 mb-4 break-all";
-        photo.textContent = "Fotoğraf kaydı: " + (item.photo_path || "Yok");
+       const photoContainer = document.createElement("div");
+photoContainer.className = "mb-4";
+
+if (item.photo_path) {
+    const photoImage = document.createElement("img");
+
+    photoImage.alt = item.place_name + " mekân fotoğrafı";
+    photoImage.className =
+        "w-full max-w-md max-h-72 object-cover rounded-xl border border-slate-200";
+
+    photoImage.src = "";
+
+    const photoStatus = document.createElement("p");
+    photoStatus.className = "text-xs text-slate-500 mt-2";
+    photoStatus.textContent = "Fotoğraf yükleniyor...";
+
+    photoContainer.append(photoImage, photoStatus);
+
+    db.storage
+        .from("place-photos")
+        .createSignedUrl(item.photo_path, 600)
+        .then(({ data, error }) => {
+            if (error || !data?.signedUrl) {
+                photoStatus.textContent = "Fotoğraf görüntülenemedi.";
+                photoImage.remove();
+                console.error("Fotoğraf hatası:", error);
+                return;
+            }
+
+            photoImage.src = data.signedUrl;
+            photoStatus.textContent = "Mekân fotoğrafı";
+        });
+} else {
+    photoContainer.textContent = "Fotoğraf bulunmuyor.";
+}
 
         const actions = document.createElement("div");
         actions.className = "flex flex-wrap gap-3";
