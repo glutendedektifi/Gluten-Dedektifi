@@ -225,7 +225,7 @@ if (item.photo_path) {
         rejectButton.addEventListener("click", () => reviewSubmission(item.id, "reject", rejectButton));
 
         actions.append(approveButton, rejectButton);
-        card.append(title, address, description, submitter, photo, actions);
+       card.append(title, address, description, submitter, photoContainer, actions);
         submissionsList.appendChild(card);
     });
 }
