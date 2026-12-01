@@ -138,8 +138,8 @@ async function loadSubmissions() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        panelMessage.textContent = "Öneriler yüklenemedi. Yönetici yetkinizi ve tablo izinlerini kontrol edin.";
-        panelMessage.className = "text-sm mt-4 text-red-600";
+       panelMessage.textContent = "Öneriler yüklenemedi: " + error.message;
+console.error("Panel yükleme hatası:", error);
         return;
     }
 
