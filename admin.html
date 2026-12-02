@@ -321,7 +321,70 @@ async function loadSubmissions() {
 
 
 // ONAYLANMIŞ MEKÂNLARI YÜKLE
-async function loadApprovedPlaces() {
+async function deleteApprovedPlace(item, button) {
+
+    const confirmed = confirm(
+        '"' + (item.place_name || "Bu mekân") +
+        '" kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Siliniyor...";
+    panelMessage.textContent = "Mekân siliniyor...";
+
+    // Önce veritabanındaki kaydı sil
+    const { error } = await db.rpc(
+        "admin_delete_approved_place",
+        {
+            p_approved_place_id: item.id
+        }
+    );
+
+    if (error) {
+        panelMessage.textContent =
+            "Mekân silinemedi: " + error.message;
+
+        panelMessage.className =
+            "text-sm mt-4 text-red-600";
+
+        button.disabled = false;
+        button.textContent = "Mekânı ve Fotoğrafı Sil";
+
+        console.error("Mekân silme hatası:", error);
+        return;
+    }
+
+    // Veritabanı silme başarılıysa fotoğrafı sil
+    if (item.photo_path) {
+
+        const { error: photoError } = await db.storage
+            .from("place-photos")
+            .remove([item.photo_path]);
+
+        if (photoError) {
+            panelMessage.textContent =
+                "Mekân silindi ancak fotoğraf depoda kaldı. Sonradan temizlenmesi gerekiyor.";
+
+            panelMessage.className =
+                "text-sm mt-4 text-red-600";
+
+            console.error("Fotoğraf silme hatası:", photoError);
+
+            await loadApprovedPlaces();
+            return;
+        }
+    }
+
+    panelMessage.textContent =
+        "Mekân ve fotoğrafı başarıyla silindi.";
+
+    panelMessage.className =
+        "text-sm mt-4 text-blue-800";
+
+    await loadApprovedPlaces();
+}{
 
     approvedPlacesList.innerHTML = "";
 
