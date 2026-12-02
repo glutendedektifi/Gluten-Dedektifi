@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -19,6 +20,7 @@
 
 <main class="max-w-3xl mx-auto px-4 py-8">
 
+    <!-- GİRİŞ -->
     <section id="loginSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto">
         <h2 class="text-xl font-bold mb-2">Yönetici Girişi</h2>
         <p class="text-sm text-slate-500 mb-6">Devam etmek için yönetici hesabınızla giriş yapın.</p>
@@ -45,11 +47,13 @@
         <p id="loginMessage" class="text-sm mt-4" role="status"></p>
     </section>
 
+    <!-- YÖNETİM PANELİ -->
     <section id="adminSection" class="hidden">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-8">
             <div>
-                <h2 class="text-2xl font-bold">Mekân Önerileri</h2>
-                <p class="text-sm text-slate-500">Onay bekleyen gönderileri inceleyin.</p>
+                <h2 class="text-2xl font-bold">Yönetim Paneli</h2>
+                <p class="text-sm text-slate-500">Mekân önerilerini ve yayındaki mekânları yönetin.</p>
             </div>
 
             <button id="logoutButton"
@@ -58,18 +62,47 @@
             </button>
         </div>
 
-        <div class="flex justify-between items-center mb-4">
-            <p id="countText" class="text-sm text-slate-500"></p>
-            <button id="refreshButton"
-                class="text-blue-800 font-semibold text-sm hover:underline">
-                Yenile
-            </button>
-        </div>
+        <!-- BEKLEYEN ÖNERİLER -->
+        <section class="mb-12">
+            <div class="border-b border-slate-200 pb-4 mb-5">
+                <h3 class="text-xl font-bold text-blue-950">Bekleyen Mekân Önerileri</h3>
+                <p class="text-sm text-slate-500 mt-1">Kullanıcıların gönderdiği önerileri inceleyin.</p>
+            </div>
 
-        <div id="submissionsList" class="space-y-4"></div>
-        <p id="panelMessage" class="text-sm mt-4" role="status"></p>
+            <div class="flex justify-between items-center mb-4">
+                <p id="countText" class="text-sm text-slate-500"></p>
+                <button id="refreshButton"
+                    class="text-blue-800 font-semibold text-sm hover:underline">
+                    Yenile
+                </button>
+            </div>
+
+            <div id="submissionsList" class="space-y-4"></div>
+            <p id="panelMessage" class="text-sm mt-4" role="status"></p>
+        </section>
+
+        <!-- YAYINDAKİ MEKÂNLAR -->
+        <section>
+            <div class="border-b border-slate-200 pb-4 mb-5">
+                <h3 class="text-xl font-bold text-blue-950">Yayındaki Mekânlar</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    Sitede yayımlanan mekânları görüntüleyebilir ve silebilirsiniz.
+                </p>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <p id="approvedCountText" class="text-sm text-slate-500"></p>
+                <button id="refreshApprovedButton"
+                    class="text-blue-800 font-semibold text-sm hover:underline">
+                    Yenile
+                </button>
+            </div>
+
+            <div id="approvedPlacesList" class="space-y-4"></div>
+            <p id="approvedMessage" class="text-sm mt-4" role="status"></p>
+        </section>
+
     </section>
-
 </main>
 
 <script>
@@ -83,8 +116,13 @@ const loginSection = document.getElementById("loginSection");
 const adminSection = document.getElementById("adminSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
+
 const panelMessage = document.getElementById("panelMessage");
 const submissionsList = document.getElementById("submissionsList");
+
+const approvedMessage = document.getElementById("approvedMessage");
+const approvedPlacesList = document.getElementById("approvedPlacesList");
+
 
 function showLogin(message = "") {
     loginSection.classList.remove("hidden");
@@ -92,16 +130,22 @@ function showLogin(message = "") {
     loginMessage.textContent = message;
 }
 
+
 function showPanel() {
     loginSection.classList.add("hidden");
     adminSection.classList.remove("hidden");
+
     loadSubmissions();
+    loadApprovedPlaces();
 }
 
+
+// GİRİŞ
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const button = document.getElementById("loginButton");
+
     button.disabled = true;
     button.textContent = "Giriş yapılıyor...";
     loginMessage.textContent = "";
@@ -115,17 +159,36 @@ loginForm.addEventListener("submit", async function(event) {
     button.textContent = "Giriş Yap";
 
     if (error) {
-        loginMessage.textContent = "Giriş başarısız. E-posta ve şifrenizi kontrol edin.";
+        loginMessage.textContent =
+            "Giriş başarısız. E-posta ve şifrenizi kontrol edin.";
         loginMessage.className = "text-sm mt-4 text-red-600";
-        return;
     }
-
-    showPanel();
 });
 
+
+// FOTOĞRAF URL'Sİ
+async function getPhotoUrl(path) {
+    if (!path) return null;
+
+    const { data, error } = await db.storage
+        .from("place-photos")
+        .createSignedUrl(path, 600);
+
+    if (error || !data?.signedUrl) {
+        console.error("Fotoğraf yükleme hatası:", error);
+        return null;
+    }
+
+    return data.signedUrl;
+}
+
+
+// BEKLEYEN ÖNERİLERİ YÜKLE
 async function loadSubmissions() {
     submissionsList.innerHTML = "";
     panelMessage.textContent = "Öneriler yükleniyor...";
+    panelMessage.className = "text-sm mt-4 text-slate-500";
+
     document.getElementById("countText").textContent = "";
 
     const { data, error } = await db
@@ -136,7 +199,8 @@ async function loadSubmissions() {
 
     if (error) {
         panelMessage.textContent = "Öneriler yüklenemedi: " + error.message;
-        console.error("Panel yükleme hatası:", error);
+        panelMessage.className = "text-sm mt-4 text-red-600";
+        console.error("Öneri yükleme hatası:", error);
         return;
     }
 
@@ -152,37 +216,38 @@ async function loadSubmissions() {
         return;
     }
 
-    data.forEach(item => {
+    for (const item of data) {
         const card = document.createElement("article");
-        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+        card.className =
+            "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
 
-        const title = document.createElement("h3");
+        const title = document.createElement("h4");
         title.className = "font-bold text-lg text-blue-950 mb-3";
         title.textContent = item.place_name || "İsimsiz mekân";
 
         const address = document.createElement("p");
         address.className = "text-sm text-slate-600 mb-2";
-        address.textContent = "Adres: " + (item.address || "Belirtilmemiş");
+        address.textContent =
+            "Adres: " + (item.address || "Belirtilmemiş");
 
         const description = document.createElement("p");
-        description.className = "text-sm text-slate-700 mb-3 whitespace-pre-wrap";
+        description.className =
+            "text-sm text-slate-700 mb-3 whitespace-pre-wrap";
         description.textContent = item.description || "Açıklama yok.";
 
         const submitter = document.createElement("p");
-        submitter.className = "text-xs text-slate-500 mb-2";
-        submitter.textContent = "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
+        submitter.className = "text-xs text-slate-500 mb-3";
+        submitter.textContent =
+            "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
 
         const photoContainer = document.createElement("div");
         photoContainer.className = "mb-4";
 
         if (item.photo_path) {
             const photoImage = document.createElement("img");
-
-            photoImage.alt = item.place_name + " mekân fotoğrafı";
+            photoImage.alt = "Mekân fotoğrafı";
             photoImage.className =
                 "w-full max-w-md max-h-72 object-cover rounded-xl border border-slate-200";
-
-            photoImage.src = "";
 
             const photoStatus = document.createElement("p");
             photoStatus.className = "text-xs text-slate-500 mt-2";
@@ -190,20 +255,15 @@ async function loadSubmissions() {
 
             photoContainer.append(photoImage, photoStatus);
 
-            db.storage
-                .from("place-photos")
-                .createSignedUrl(item.photo_path, 600)
-                .then(({ data, error }) => {
-                    if (error || !data?.signedUrl) {
-                        photoStatus.textContent = "Fotoğraf görüntülenemedi.";
-                        photoImage.remove();
-                        console.error("Fotoğraf hatası:", error);
-                        return;
-                    }
+            const photoUrl = await getPhotoUrl(item.photo_path);
 
-                    photoImage.src = data.signedUrl;
-                    photoStatus.textContent = "Mekân fotoğrafı";
-                });
+            if (photoUrl) {
+                photoImage.src = photoUrl;
+                photoStatus.textContent = "Mekân fotoğrafı";
+            } else {
+                photoImage.remove();
+                photoStatus.textContent = "Fotoğraf görüntülenemedi.";
+            }
         } else {
             photoContainer.textContent = "Fotoğraf bulunmuyor.";
         }
@@ -213,20 +273,36 @@ async function loadSubmissions() {
 
         const approveButton = document.createElement("button");
         approveButton.textContent = "Onayla";
-        approveButton.className = "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold";
-        approveButton.addEventListener("click", () => reviewSubmission(item.id, "approve", approveButton));
+        approveButton.className =
+            "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold";
+        approveButton.addEventListener("click", () =>
+            reviewSubmission(item.id, "approve", approveButton)
+        );
 
         const rejectButton = document.createElement("button");
         rejectButton.textContent = "Reddet";
-        rejectButton.className = "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
-        rejectButton.addEventListener("click", () => reviewSubmission(item.id, "reject", rejectButton));
+        rejectButton.className =
+            "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
+        rejectButton.addEventListener("click", () =>
+            reviewSubmission(item.id, "reject", rejectButton)
+        );
 
         actions.append(approveButton, rejectButton);
-        card.append(title, address, description, submitter, photoContainer, actions);
+        card.append(
+            title,
+            address,
+            description,
+            submitter,
+            photoContainer,
+            actions
+        );
+
         submissionsList.appendChild(card);
-    });
+    }
 }
 
+
+// ÖNERİYİ ONAYLA / REDDET
 async function reviewSubmission(id, action, button) {
     const question = action === "approve"
         ? "Bu mekân önerisini onaylamak istiyor musunuz?"
@@ -246,24 +322,207 @@ async function reviewSubmission(id, action, button) {
         panelMessage.textContent = "İşlem başarısız: " + error.message;
         panelMessage.className = "text-sm mt-4 text-red-600";
         button.disabled = false;
+        console.error("Öneri işlem hatası:", error);
         return;
     }
 
     panelMessage.textContent = action === "approve"
-        ? "Öneri onaylandı."
+        ? "Öneri onaylandı ve yayındaki mekânlara eklendi."
         : "Öneri reddedildi.";
 
     panelMessage.className = "text-sm mt-4 text-blue-800";
+
     await loadSubmissions();
+
+    if (action === "approve") {
+        await loadApprovedPlaces();
+    }
 }
 
-document.getElementById("refreshButton").addEventListener("click", loadSubmissions);
 
-document.getElementById("logoutButton").addEventListener("click", async function() {
-    await db.auth.signOut();
-    showLogin("Güvenli çıkış yapıldı.");
-});
+// YAYINDAKİ MEKÂNLARI YÜKLE
+async function loadApprovedPlaces() {
+    approvedPlacesList.innerHTML = "";
+    approvedMessage.textContent = "Yayındaki mekânlar yükleniyor...";
+    approvedMessage.className = "text-sm mt-4 text-slate-500";
 
+    document.getElementById("approvedCountText").textContent = "";
+
+    const { data, error } = await db
+        .from("approved_places")
+        .select("id, place_name, description, address, photo_path, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        approvedMessage.textContent =
+            "Yayındaki mekânlar yüklenemedi: " + error.message;
+        approvedMessage.className = "text-sm mt-4 text-red-600";
+        console.error("Yayındaki mekânlar yükleme hatası:", error);
+        return;
+    }
+
+    approvedMessage.textContent = "";
+
+    document.getElementById("approvedCountText").textContent =
+        data.length + " yayındaki mekân";
+
+    if (data.length === 0) {
+        approvedPlacesList.innerHTML = `
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+                <p class="text-slate-500">Henüz yayında mekân bulunmuyor.</p>
+            </div>`;
+        return;
+    }
+
+    for (const item of data) {
+        const card = document.createElement("article");
+        card.className =
+            "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+
+        const title = document.createElement("h4");
+        title.className = "font-bold text-lg text-blue-950 mb-3";
+        title.textContent = item.place_name || "İsimsiz mekân";
+
+        const address = document.createElement("p");
+        address.className = "text-sm text-slate-600 mb-2";
+        address.textContent =
+            "Adres: " + (item.address || "Belirtilmemiş");
+
+        const description = document.createElement("p");
+        description.className =
+            "text-sm text-slate-700 mb-4 whitespace-pre-wrap";
+        description.textContent = item.description || "Açıklama yok.";
+
+        const photoContainer = document.createElement("div");
+        photoContainer.className = "mb-4";
+
+        if (item.photo_path) {
+            const photoImage = document.createElement("img");
+            photoImage.alt = "Yayındaki mekân fotoğrafı";
+            photoImage.className =
+                "w-full max-w-md max-h-72 object-cover rounded-xl border border-slate-200";
+
+            const photoStatus = document.createElement("p");
+            photoStatus.className = "text-xs text-slate-500 mt-2";
+            photoStatus.textContent = "Fotoğraf yükleniyor...";
+
+            photoContainer.append(photoImage, photoStatus);
+
+            const photoUrl = await getPhotoUrl(item.photo_path);
+
+            if (photoUrl) {
+                photoImage.src = photoUrl;
+                photoStatus.textContent = "Mekân fotoğrafı";
+            } else {
+                photoImage.remove();
+                photoStatus.textContent = "Fotoğraf görüntülenemedi.";
+            }
+        } else {
+            photoContainer.textContent = "Fotoğraf bulunmuyor.";
+        }
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Mekânı Sil";
+        deleteButton.className =
+            "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
+
+        deleteButton.addEventListener("click", () =>
+            deleteApprovedPlace(item, deleteButton)
+        );
+
+        card.append(title, address, description, photoContainer, deleteButton);
+        approvedPlacesList.appendChild(card);
+    }
+}
+
+
+// YAYINDAKİ MEKÂNI SİL
+async function deleteApprovedPlace(item, button) {
+    const confirmed = confirm(
+        '"' + (item.place_name || "Bu mekân") +
+        '" yayından ve yönetim kayıtlarından silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?'
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Siliniyor...";
+
+    approvedMessage.textContent = "Silme işlemi gerçekleştiriliyor...";
+    approvedMessage.className = "text-sm mt-4 text-slate-500";
+
+    // Önce güvenli silme RPC fonksiyonunu çalıştır.
+    const { error: deleteError } = await db.rpc(
+        "admin_delete_approved_place",
+        {
+            p_approved_place_id: item.id
+        }
+    );
+
+    if (deleteError) {
+        approvedMessage.textContent =
+            "Mekân silinemedi: " + deleteError.message;
+        approvedMessage.className = "text-sm mt-4 text-red-600";
+
+        button.disabled = false;
+        button.textContent = "Mekânı Sil";
+
+        console.error("Mekân silme hatası:", deleteError);
+        return;
+    }
+
+    // Kayıt silindikten sonra fotoğraf dosyasını da silmeyi dene.
+    let photoWarning = "";
+
+    if (item.photo_path) {
+        const { error: photoError } = await db.storage
+            .from("place-photos")
+            .remove([item.photo_path]);
+
+        if (photoError) {
+            photoWarning =
+                " Mekân kaydı silindi ancak fotoğraf dosyası silinemedi: " +
+                photoError.message;
+            console.error("Fotoğraf silme hatası:", photoError);
+        }
+    }
+
+    if (photoWarning) {
+        approvedMessage.textContent =
+            "Mekân kaydı silindi." + photoWarning;
+        approvedMessage.className = "text-sm mt-4 text-amber-700";
+    } else {
+        approvedMessage.textContent = "Mekân başarıyla silindi.";
+        approvedMessage.className = "text-sm mt-4 text-blue-800";
+    }
+
+    await loadApprovedPlaces();
+}
+
+
+// YENİLEME BUTONLARI
+document.getElementById("refreshButton").addEventListener(
+    "click",
+    loadSubmissions
+);
+
+document.getElementById("refreshApprovedButton").addEventListener(
+    "click",
+    loadApprovedPlaces
+);
+
+
+// ÇIKIŞ
+document.getElementById("logoutButton").addEventListener(
+    "click",
+    async function() {
+        await db.auth.signOut();
+        showLogin("Güvenli çıkış yapıldı.");
+    }
+);
+
+
+// OTURUM DEĞİŞİKLİĞİ
 db.auth.onAuthStateChange((event, session) => {
     if (session) {
         showPanel();
@@ -272,6 +531,8 @@ db.auth.onAuthStateChange((event, session) => {
     }
 });
 
+
+// SAYFA AÇILDIĞINDA OTURUMU KONTROL ET
 (async function initialize() {
     const { data, error } = await db.auth.getSession();
 
