@@ -8,6 +8,7 @@
     <meta name="description" content="Gluten Dedektifi ile glutensiz mekânları keşfedin.">
     <link rel="canonical" href="https://glutendedektifi.github.io/Gluten-Dedektifi/glutensiz-mekanlar.html">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
@@ -33,9 +34,11 @@
         <span class="inline-block bg-blue-100 text-blue-800 rounded-full px-4 py-2 text-sm font-semibold mb-4">
             GLUTENSİZ YAŞAM REHBERİ
         </span>
+
         <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
             Glutensiz Mekânları Keşfet
         </h2>
+
         <p class="text-slate-500 max-w-2xl mx-auto">
             Glutensiz seçenekler sunan mekânları keşfedin.
             Yeni yerler önererek bu rehberin gelişmesine katkıda bulunun.
@@ -52,32 +55,35 @@
             class="w-full rounded-xl border border-slate-200 px-4 py-4 outline-none focus:ring-2 focus:ring-blue-400"
         >
 
-        <p class="text-xs text-slate-400 mt-3">
-            Onaylanan mekânlar bu alanda listelenecektir.
+        <p id="mekanSayisi" class="text-xs text-slate-400 mt-3">
+            Mekânlar yükleniyor...
         </p>
     </section>
 
     <section id="mekanListesi" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div class="col-span-full bg-white border border-blue-100 rounded-2xl p-8 text-center">
-            <div class="text-4xl mb-3">📍</div>
-            <h3 class="font-bold text-slate-800 mb-2">Mekân rehberi hazırlanıyor</h3>
-            <p class="text-sm text-slate-500">
-                Onaylanan glutensiz mekânlar burada yayınlanacaktır.
-            </p>
+            <p class="text-slate-500">Mekânlar yükleniyor...</p>
         </div>
     </section>
 
     <section class="mt-12 rounded-2xl bg-blue-50 border border-blue-100 p-7 text-center">
         <h3 class="text-xl font-bold text-slate-900 mb-2">Bildiklerini paylaş!</h3>
+
         <p class="text-slate-600 text-sm mb-5">
             Glutensiz seçenekler sunan bir mekân biliyor musun?
             Rehbere eklenmesi için bize önerebilirsin.
         </p>
+
         <a href="mekan-oner.html"
            class="inline-block bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition">
             Mekân Öner
         </a>
     </section>
+
+    <p class="text-xs text-slate-400 text-center mt-6">
+        Mekân bilgileri bilgilendirme amacıyla paylaşılır.
+        Çapraz bulaşma ve güncel içerik hakkında ziyaret öncesinde mekânla iletişime geçilmesi önerilir.
+    </p>
 
 </main>
 
@@ -86,10 +92,142 @@
 </footer>
 
 <script>
-    const arama = document.getElementById("mekanArama");
-    arama.addEventListener("input", function () {
-        // Onaylı mekân verileri bağlandığında arama burada çalışacak.
+const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const arama = document.getElementById("mekanArama");
+const mekanListesi = document.getElementById("mekanListesi");
+const mekanSayisi = document.getElementById("mekanSayisi");
+
+let onayliMekanlar = [];
+
+function mesajGoster(mesaj) {
+    mekanListesi.innerHTML = "";
+
+    const kutu = document.createElement("div");
+    kutu.className = "col-span-full bg-white border border-blue-100 rounded-2xl p-8 text-center";
+
+    const metin = document.createElement("p");
+    metin.className = "text-slate-500";
+    metin.textContent = mesaj;
+
+    kutu.appendChild(metin);
+    mekanListesi.appendChild(kutu);
+}
+
+function mekanlariGoster(liste) {
+    mekanListesi.innerHTML = "";
+
+    mekanSayisi.textContent = liste.length + " onaylı mekân";
+
+    if (liste.length === 0) {
+        mesajGoster(
+            onayliMekanlar.length === 0
+                ? "Henüz yayınlanmış mekân bulunmuyor. Yeni mekânlar onaylandıkça burada görünecek."
+                : "Aramanızla eşleşen mekân bulunamadı."
+        );
+        return;
+    }
+
+    liste.forEach(item => {
+        const kart = document.createElement("article");
+
+        kart.className =
+            "bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition";
+
+        const icerik = document.createElement("div");
+        icerik.className = "p-5";
+
+        const baslik = document.createElement("h3");
+        baslik.className = "font-bold text-lg text-blue-950 mb-3";
+        baslik.textContent = item.place_name || "İsimsiz mekân";
+
+        const adres = document.createElement("p");
+        adres.className = "text-sm text-slate-600 mb-3";
+        adres.textContent = "📍 " + (item.address || "Adres belirtilmemiş");
+
+        const aciklama = document.createElement("p");
+        aciklama.className = "text-sm text-slate-700 whitespace-pre-wrap";
+        aciklama.textContent = item.description || "Açıklama bulunmuyor.";
+
+        icerik.append(baslik, adres, aciklama);
+        kart.appendChild(icerik);
+
+        if (item.photo_path) {
+            const fotoBilgi = document.createElement("p");
+            fotoBilgi.className = "text-xs text-slate-400 px-5 pb-4";
+            fotoBilgi.textContent = "Fotoğraf yükleniyor...";
+            icerik.appendChild(fotoBilgi);
+
+            db.storage
+                .from("place-photos")
+                .createSignedUrl(item.photo_path, 3600)
+                .then(({ data, error }) => {
+                    if (error || !data?.signedUrl) {
+                        fotoBilgi.textContent = "Fotoğraf şu anda görüntülenemiyor.";
+                        console.error("Fotoğraf yükleme hatası:", error);
+                        return;
+                    }
+
+                    const foto = document.createElement("img");
+                    foto.src = data.signedUrl;
+                    foto.alt = (item.place_name || "Mekân") + " fotoğrafı";
+                    foto.className = "w-full h-48 object-cover";
+
+                    kart.insertBefore(foto, icerik);
+                    fotoBilgi.remove();
+                });
+        }
+
+        mekanListesi.appendChild(kart);
     });
+}
+
+function aramaYap() {
+    const kelime = arama.value
+        .toLocaleLowerCase("tr-TR")
+        .trim();
+
+    const filtrelenmis = onayliMekanlar.filter(item => {
+        const ad = (item.place_name || "").toLocaleLowerCase("tr-TR");
+        const adres = (item.address || "").toLocaleLowerCase("tr-TR");
+        const aciklama = (item.description || "").toLocaleLowerCase("tr-TR");
+
+        return (
+            ad.includes(kelime) ||
+            adres.includes(kelime) ||
+            aciklama.includes(kelime)
+        );
+    });
+
+    mekanlariGoster(filtrelenmis);
+}
+
+async function mekanlariYukle() {
+    mesajGoster("Onaylı mekânlar yükleniyor...");
+
+    const { data, error } = await db
+        .from("approved_places")
+        .select("id, place_name, description, address, photo_path, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Mekân yükleme hatası:", error);
+        mekanSayisi.textContent = "";
+        mesajGoster("Mekânlar yüklenemedi. Lütfen daha sonra tekrar deneyin.");
+        return;
+    }
+
+    onayliMekanlar = data || [];
+    aramaYap();
+}
+
+arama.addEventListener("input", aramaYap);
+
+mekanlariYukle();
 </script>
 
 </body>
