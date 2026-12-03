@@ -91,6 +91,30 @@
     Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
 </footer>
 
+<!-- Fotoğraf büyütme penceresi -->
+<dialog
+    id="fotoModal"
+    class="fixed inset-0 m-auto bg-transparent p-0 w-[95vw] max-w-5xl max-h-[95vh] overflow-visible backdrop:bg-slate-950/90"
+>
+    <div class="relative bg-slate-950 rounded-2xl p-3 md:p-5">
+        <button
+            id="fotoModalKapat"
+            type="button"
+            aria-label="Fotoğrafı kapat"
+            class="absolute z-10 top-3 right-3 w-10 h-10 rounded-full bg-white text-slate-900 text-2xl font-bold shadow-lg hover:bg-slate-200"
+        >
+            &times;
+        </button>
+
+        <img
+            id="buyukFoto"
+            src=""
+            alt="Büyütülmüş mekân fotoğrafı"
+            class="block w-full max-h-[85vh] object-contain rounded-xl"
+        >
+    </div>
+</dialog>
+
 <script>
 const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
@@ -102,7 +126,30 @@ const arama = document.getElementById("mekanArama");
 const mekanListesi = document.getElementById("mekanListesi");
 const mekanSayisi = document.getElementById("mekanSayisi");
 
+const fotoModal = document.getElementById("fotoModal");
+const buyukFoto = document.getElementById("buyukFoto");
+const fotoModalKapat = document.getElementById("fotoModalKapat");
+
 let onayliMekanlar = [];
+
+function fotoAc(url, alt) {
+    buyukFoto.src = url;
+    buyukFoto.alt = alt;
+    fotoModal.showModal();
+}
+
+function fotoKapat() {
+    fotoModal.close();
+    buyukFoto.src = "";
+}
+
+fotoModalKapat.addEventListener("click", fotoKapat);
+
+fotoModal.addEventListener("click", (event) => {
+    if (event.target === fotoModal) {
+        fotoKapat();
+    }
+});
 
 function mesajGoster(mesaj) {
     mekanListesi.innerHTML = "";
@@ -146,11 +193,12 @@ function mekanlariGoster(liste) {
         baslik.textContent = item.place_name || "İsimsiz mekân";
 
         const adres = document.createElement("p");
-        adres.className = "text-sm text-slate-600 mb-3";
+        adres.className = "text-sm text-slate-600 mb-3 break-words";
         adres.textContent = "📍 " + (item.address || "Adres belirtilmemiş");
 
         const aciklama = document.createElement("p");
-        aciklama.className = "text-sm text-slate-700 whitespace-pre-wrap";
+        aciklama.className =
+            "text-sm text-slate-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere]";
         aciklama.textContent = item.description || "Açıklama bulunmuyor.";
 
         icerik.append(baslik, adres, aciklama);
@@ -172,13 +220,37 @@ function mekanlariGoster(liste) {
                         return;
                     }
 
+                    const fotoButon = document.createElement("button");
+                    fotoButon.type = "button";
+                    fotoButon.className =
+                        "block w-full cursor-zoom-in focus:outline-none focus:ring-4 focus:ring-blue-300";
+                    fotoButon.setAttribute(
+                        "aria-label",
+                        (item.place_name || "Mekân") + " fotoğrafını büyüt"
+                    );
+
                     const foto = document.createElement("img");
                     foto.src = data.signedUrl;
                     foto.alt = (item.place_name || "Mekân") + " fotoğrafı";
-                    foto.className = "w-full h-48 object-cover";
+                    foto.loading = "lazy";
+                    foto.className =
+                        "w-full h-48 object-cover hover:opacity-90 transition";
 
-                    kart.insertBefore(foto, icerik);
+                    fotoButon.appendChild(foto);
+
+                    fotoButon.addEventListener("click", () => {
+                        fotoAc(
+                            data.signedUrl,
+                            (item.place_name || "Mekân") + " fotoğrafı"
+                        );
+                    });
+
+                    kart.insertBefore(fotoButon, icerik);
                     fotoBilgi.remove();
+                })
+                .catch(error => {
+                    console.error("Fotoğraf yükleme hatası:", error);
+                    fotoBilgi.textContent = "Fotoğraf şu anda görüntülenemiyor.";
                 });
         }
 
