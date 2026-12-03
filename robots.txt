@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://glutendedektifi.github.io/Gluten-Dedektifi/sitemap.xml
