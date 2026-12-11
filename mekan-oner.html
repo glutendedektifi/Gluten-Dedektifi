@@ -276,7 +276,7 @@
                     </p>
 
                     <p class="text-xs text-slate-400 mt-2">
-                        JPG, PNG veya WEBP · Maksimum 25 MB
+                        JPG, PNG, WEBP, HEIC veya HEIF · Maksimum 25 MB
                     </p>
 
                     <input
@@ -284,12 +284,13 @@
                         name="photo"
                         type="file"
                         required
-                        accept="image/jpeg,image/png,image/webp"
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
                         class="w-full text-sm mt-5">
                 </div>
 
                 <div id="previewContainer" class="hidden mt-5">
                     <p class="text-sm font-semibold mb-2">Fotoğraf önizlemesi</p>
+                    <p id="photoName" class="text-xs text-slate-500 mb-2"></p>
 
                     <img
                         id="photoPreview"
@@ -401,6 +402,7 @@
     const photoInput = document.getElementById("photo");
     const previewContainer = document.getElementById("previewContainer");
     const photoPreview = document.getElementById("photoPreview");
+    const photoName = document.getElementById("photoName");
 
     let previewUrl = null;
 
@@ -435,13 +437,20 @@
         const allowedTypes = [
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
+            "image/heic",
+            "image/heif"
         ];
+        const fileType = (file.type || "").toLowerCase();
+        const allowedExtension = /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+        const validPhotoType = fileType
+            ? allowedTypes.includes(fileType)
+            : allowedExtension;
 
-        if (!allowedTypes.includes(file.type)) {
+        if (!validPhotoType) {
             photoInput.value = "";
             showMessage(
-                "Lütfen JPG, PNG veya WEBP formatında bir fotoğraf seçin.",
+                "JPG, PNG, WEBP, HEIC veya HEIF formatında bir fotoğraf seçin.",
                 true
             );
             return;
@@ -453,6 +462,7 @@
             return;
         }
 
+        photoName.textContent = file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
         previewUrl = URL.createObjectURL(file);
         photoPreview.src = previewUrl;
         previewContainer.classList.remove("hidden");
@@ -532,6 +542,7 @@
             }
 
             photoPreview.removeAttribute("src");
+            photoName.textContent = "";
             previewContainer.classList.add("hidden");
 
             if (window.turnstile) {
