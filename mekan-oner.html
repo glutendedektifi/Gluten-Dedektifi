@@ -16,36 +16,48 @@
             box-sizing: border-box;
         }
 
+        html {
+            width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
+            width: 100%;
+            min-width: 320px;
+            overflow-x: hidden;
             font-family: Arial, sans-serif;
             background: #f3f7fc;
+            margin: 0;
         }
 
-        .navy {
-            background: #101d38;
-        }
-
-        .blue {
-            color: #245a9a;
-        }
+        .navy { background: #101d38; }
+        .blue { color: #245a9a; }
 
         .blue-button {
             background: #245a9a;
             transition: .2s ease;
+            touch-action: manipulation;
         }
 
-        .blue-button:hover {
-            background: #173f70;
-        }
+        .blue-button:hover { background: #173f70; }
 
         .field {
+            display: block;
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             border: 1px solid #d6e1ef;
             border-radius: 12px;
             padding: 14px 15px;
             background: #fff;
             outline: none;
             transition: .2s ease;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-appearance: none;
+            appearance: none;
         }
 
         .field:focus {
@@ -53,7 +65,19 @@
             box-shadow: 0 0 0 3px rgba(76,131,195,.13);
         }
 
+        textarea.field {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        input, textarea, button, select {
+            font-size: 16px;
+            max-width: 100%;
+        }
+
         .card {
+            width: 100%;
+            min-width: 0;
             background: #fff;
             border: 1px solid #e3eaf3;
             border-radius: 18px;
@@ -61,6 +85,9 @@
         }
 
         .upload-area {
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
             border: 2px dashed #b9cde5;
             border-radius: 14px;
             background: #f8fbff;
@@ -71,464 +98,463 @@
             border-color: #4c83c3;
             background: #f0f6ff;
         }
+
+        .upload-area input[type="file"] {
+            width: 100%;
+            max-width: 100%;
+            font-size: 14px;
+        }
+
+        .cf-turnstile {
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        @media (max-width: 640px) {
+            main {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            .card {
+                padding: 20px !important;
+                border-radius: 16px;
+            }
+
+            h2 { overflow-wrap: break-word; }
+
+            .field {
+                font-size: 16px !important;
+                padding: 14px 12px;
+            }
+
+            button { min-height: 50px; }
+        }
     </style>
 </head>
 
 <body class="min-h-screen text-slate-800">
 
-    <!-- HEADER -->
-    <header class="navy text-white">
-        <div class="max-w-6xl mx-auto px-5 py-6 text-center">
-            <a href="./" class="inline-block">
-                <h1 class="text-3xl font-bold tracking-tight text-white">
-                    Gluten <span class="text-blue-300">Dedektifi</span>
-                </h1>
-            </a>
-
-            <p class="text-blue-100 text-sm mt-2">
-                Glutensiz yaşam için bilgi ve keşif platformu
-            </p>
-        </div>
-    </header>
-
-    <main class="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-
-        <!-- BACK -->
-        <a href="./"
-           class="inline-flex items-center gap-2 text-sm font-semibold blue hover:underline mb-8">
-            <span>←</span> Ana sayfaya dön
+<header class="navy text-white">
+    <div class="max-w-6xl mx-auto px-5 py-6 text-center">
+        <a href="./" class="inline-block">
+            <h1 class="text-3xl font-bold tracking-tight text-white">
+                Gluten <span class="text-blue-300">Dedektifi</span>
+            </h1>
         </a>
 
-        <!-- INTRO -->
-        <section class="text-center mb-9">
-            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold tracking-wider px-4 py-2 rounded-full mb-4">
-                TOPLULUK KATKISI
-            </span>
+        <p class="text-blue-100 text-sm mt-2">
+            Glutensiz yaşam için bilgi ve keşif platformu
+        </p>
+    </div>
+</header>
 
-            <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">
-                Glutensiz Mekânını Paylaş
-            </h2>
+<main class="max-w-3xl mx-auto px-4 py-10 sm:py-14">
 
-            <p class="text-slate-500 mt-4 max-w-xl mx-auto leading-relaxed">
-                Keşfettiğin glutensiz ve çölyak dostu mekânları
-                topluluğumuzla paylaş. Birlikte daha fazla kişiye ulaşalım.
-            </p>
-        </section>
+    <a href="./"
+       class="inline-flex items-center gap-2 text-sm font-semibold blue hover:underline mb-8">
+        <span>←</span> Ana sayfaya dön
+    </a>
 
-        <!-- INFO -->
-        <section class="rounded-2xl p-5 mb-6 border border-blue-100 bg-blue-50">
-            <div class="flex gap-3">
-                <div class="text-2xl">💙</div>
-                <div>
-                    <h3 class="font-bold text-blue-950">
-                        Her öneri değerlidir
-                    </h3>
-                    <p class="text-sm text-blue-900/75 mt-1 leading-relaxed">
-                        Paylaştığın mekânlar incelendikten sonra uygun bulunursa
-                        Glutensiz Mekânlar sayfasında yayımlanır.
-                    </p>
-                </div>
-            </div>
-        </section>
+    <section class="text-center mb-9">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold tracking-wider px-4 py-2 rounded-full mb-4">
+            TOPLULUK KATKISI
+        </span>
 
-        <!-- FORM CARD -->
-        <section class="card p-5 sm:p-8">
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">
+            Glutensiz Mekânını Paylaş
+        </h2>
 
-            <form id="mekanForm" class="space-y-7">
+        <p class="text-slate-500 mt-4 max-w-xl mx-auto leading-relaxed">
+            Keşfettiğin glutensiz ve çölyak dostu mekânları
+            topluluğumuzla paylaş. Birlikte daha fazla kişiye ulaşalım.
+        </p>
+    </section>
 
-                <!-- PLACE -->
-                <div>
-                    <div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                            📍
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">Mekân Bilgileri</h3>
-                            <p class="text-xs text-slate-400">
-                                Mekânı tanıyalım
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-5">
-
-                        <div>
-                            <label for="place_name"
-                                   class="block text-sm font-semibold mb-2">
-                                Mekân Adı *
-                            </label>
-
-                            <input
-                                id="place_name"
-                                name="place_name"
-                                type="text"
-                                maxlength="120"
-                                required
-                                class="field"
-                                placeholder="Mekânın adını yazın">
-                        </div>
-
-                        <div>
-                            <label for="address"
-                                   class="block text-sm font-semibold mb-2">
-                                Adres
-                            </label>
-
-                            <textarea
-                                id="address"
-                                name="address"
-                                maxlength="300"
-                                rows="3"
-                                class="field resize-y"
-                                placeholder="Şehir, ilçe ve açık adres..."></textarea>
-                        </div>
-
-                        <div>
-                            <label for="description"
-                                   class="block text-sm font-semibold mb-2">
-                                Mekân Hakkında Açıklama
-                            </label>
-
-                            <textarea
-                                id="description"
-                                name="description"
-                                maxlength="1200"
-                                rows="5"
-                                class="field resize-y"
-                                placeholder="Glutensiz ürünler, menü, hizmet ve deneyiminiz hakkında bilgi verin..."></textarea>
-
-                            <p class="text-xs text-slate-400 mt-2">
-                                En fazla 1200 karakter.
-                            </p>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-100"></div>
-
-                <!-- PHOTO -->
-                <div>
-                    <div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                            📷
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">Mekân Fotoğrafı</h3>
-                            <p class="text-xs text-slate-400">
-                                Mekânı görsellerle tanıtın
-                            </p>
-                        </div>
-                    </div>
-
-                    <label for="photo"
-                           class="block text-sm font-semibold mb-2">
-                        Fotoğraf seçin *
-                    </label>
-
-                    <div class="upload-area p-6 text-center">
-                        <div class="text-4xl mb-3">🖼️</div>
-
-                        <p class="text-sm font-medium text-slate-700">
-                            Fotoğrafınızı buradan seçebilirsiniz.
-                        </p>
-
-                        <p class="text-xs text-slate-400 mt-2">
-                            JPG, PNG veya WEBP · Maksimum 5 MB
-                        </p>
-
-                        <input
-                            id="photo"
-                            name="photo"
-                            type="file"
-                            required
-                            accept="image/jpeg,image/png,image/webp"
-                            class="w-full text-sm mt-5">
-                    </div>
-
-                    <div id="previewContainer" class="hidden mt-5">
-                        <p class="text-sm font-semibold mb-2">
-                            Fotoğraf önizlemesi
-                        </p>
-
-                        <img
-                            id="photoPreview"
-                            alt="Seçilen fotoğrafın önizlemesi"
-                            class="w-full max-h-72 object-cover rounded-xl border border-slate-200">
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-100"></div>
-
-                <!-- USER -->
-                <div>
-                    <div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                            👤
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">Gönderen Bilgileri</h3>
-                            <p class="text-xs text-slate-400">
-                                İsteğe bağlı
-                            </p>
-                        </div>
-                    </div>
-
-                    <label for="submitter_name"
-                           class="block text-sm font-semibold mb-2">
-                        Adınız
-                    </label>
-
-                    <input
-                        id="submitter_name"
-                        name="submitter_name"
-                        type="text"
-                        maxlength="80"
-                        class="field"
-                        placeholder="Adınızı yazabilirsiniz">
-                </div>
-
-                <div class="border-t border-slate-100"></div>
-
-                <!-- CAPTCHA -->
-                <div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                            🔒
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">Güvenlik Kontrolü</h3>
-                            <p class="text-xs text-slate-400">
-                                Gönderim için doğrulama gereklidir
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="cf-turnstile"
-                         data-sitekey="0x4AAAAAAGXdF6OfnwsQbP49">
-                    </div>
-                </div>
-
-                <!-- MESSAGE -->
-                <div
-                    id="formMessage"
-                    class="hidden rounded-xl p-4 text-sm"
-                    role="status"
-                    aria-live="polite">
-                </div>
-
-                <!-- SUBMIT -->
-                <button
-                    id="submitButton"
-                    type="submit"
-                    class="blue-button w-full text-white font-bold py-4 rounded-xl shadow-sm disabled:bg-slate-400 disabled:cursor-not-allowed">
-
-                    Mekân Önerisini Gönder →
-                </button>
-
-            </form>
-
-            <div class="mt-6 bg-slate-50 border border-slate-100 rounded-xl p-4">
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <strong>Bilgilendirme:</strong>
-                    Gönderilen mekânlar incelenmeden yayımlanmaz.
-                    Mekânın glutensiz seçenekleri bulunması, çapraz bulaşma
-                    riskinin bulunmadığı anlamına gelmez. Güncel bilgileri
-                    doğrudan işletmeyle doğrulamanız önerilir.
+    <section class="rounded-2xl p-5 mb-6 border border-blue-100 bg-blue-50">
+        <div class="flex gap-3">
+            <div class="text-2xl">💙</div>
+            <div>
+                <h3 class="font-bold text-blue-950">Her öneri değerlidir</h3>
+                <p class="text-sm text-blue-900/75 mt-1 leading-relaxed">
+                    Paylaştığın mekânlar incelendikten sonra uygun bulunursa
+                    Glutensiz Mekânlar sayfasında yayımlanır.
                 </p>
             </div>
+        </div>
+    </section>
 
-        </section>
+    <section class="card p-5 sm:p-8">
 
-        <!-- FOOTER -->
-        <footer class="text-center mt-10 pb-5">
-            <a href="./"
-               class="text-sm font-semibold blue hover:underline">
-                Gluten Dedektifi Ana Sayfa
-            </a>
+        <form id="mekanForm" class="space-y-7">
 
-            <p class="text-xs text-slate-400 mt-3">
-                Gluten Dedektifi · Glutensiz Yaşam Rehberi
+            <div>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
+                        📍
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Mekân Bilgileri</h3>
+                        <p class="text-xs text-slate-400">Mekânı tanıyalım</p>
+                    </div>
+                </div>
+
+                <div class="space-y-5">
+
+                    <div>
+                        <label for="place_name" class="block text-sm font-semibold mb-2">
+                            Mekân Adı *
+                        </label>
+
+                        <input
+                            id="place_name"
+                            name="place_name"
+                            type="text"
+                            maxlength="120"
+                            required
+                            class="field"
+                            placeholder="Mekânın adını yazın">
+                    </div>
+
+                    <div>
+                        <label for="address" class="block text-sm font-semibold mb-2">
+                            Adres
+                        </label>
+
+                        <textarea
+                            id="address"
+                            name="address"
+                            maxlength="300"
+                            rows="3"
+                            class="field"
+                            placeholder="Şehir, ilçe ve açık adres..."></textarea>
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-sm font-semibold mb-2">
+                            Mekân Hakkında Açıklama
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            maxlength="1200"
+                            rows="5"
+                            class="field"
+                            placeholder="Ürünler, mekân, çalışanlar ve glutensiz seçenekler hakkında bilgi verin..."></textarea>
+
+                        <p class="text-xs text-slate-400 mt-2">
+                            En fazla 1200 karakter.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <div>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
+                        📷
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Mekân Fotoğrafı</h3>
+                        <p class="text-xs text-slate-400">Mekânı görsellerle tanıtın</p>
+                    </div>
+                </div>
+
+                <label for="photo" class="block text-sm font-semibold mb-2">
+                    Fotoğraf seçin *
+                </label>
+
+                <div class="upload-area p-6 text-center">
+                    <div class="text-4xl mb-3">🖼️</div>
+
+                    <p class="text-sm font-medium text-slate-700">
+                        Fotoğrafınızı buradan seçebilirsiniz.
+                    </p>
+
+                    <p class="text-xs text-slate-400 mt-2">
+                        JPG, PNG veya WEBP · Maksimum 25 MB
+                    </p>
+
+                    <input
+                        id="photo"
+                        name="photo"
+                        type="file"
+                        required
+                        accept="image/jpeg,image/png,image/webp"
+                        class="w-full text-sm mt-5">
+                </div>
+
+                <div id="previewContainer" class="hidden mt-5">
+                    <p class="text-sm font-semibold mb-2">Fotoğraf önizlemesi</p>
+
+                    <img
+                        id="photoPreview"
+                        alt="Seçilen fotoğrafın önizlemesi"
+                        class="w-full max-h-72 object-cover rounded-xl border border-slate-200">
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <div>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
+                        👤
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Gönderen Bilgileri</h3>
+                        <p class="text-xs text-slate-400">İsteğe bağlı</p>
+                    </div>
+                </div>
+
+                <label for="submitter_name" class="block text-sm font-semibold mb-2">
+                    Adınız
+                </label>
+
+                <input
+                    id="submitter_name"
+                    name="submitter_name"
+                    type="text"
+                    maxlength="80"
+                    class="field"
+                    placeholder="Adınızı yazabilirsiniz">
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <div>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
+                        🔒
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Güvenlik Kontrolü</h3>
+                        <p class="text-xs text-slate-400">
+                            Gönderim için doğrulama gereklidir
+                        </p>
+                    </div>
+                </div>
+
+                <div class="cf-turnstile"
+                     data-sitekey="0x4AAAAAAGXdF6OfnwsQbP49">
+                </div>
+            </div>
+
+            <div
+                id="formMessage"
+                class="hidden rounded-xl p-4 text-sm"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            <button
+                id="submitButton"
+                type="submit"
+                class="blue-button w-full text-white font-bold py-4 rounded-xl shadow-sm disabled:bg-slate-400 disabled:cursor-not-allowed">
+                Mekân Önerisini Gönder →
+            </button>
+
+        </form>
+
+        <div class="mt-6 bg-slate-50 border border-slate-100 rounded-xl p-4">
+            <p class="text-xs text-slate-500 leading-relaxed">
+                <strong>Bilgilendirme:</strong>
+                Gönderilen mekânlar incelenmeden yayımlanmaz.
+                Mekânın glutensiz seçenekleri bulunması, çapraz bulaşma
+                riskinin bulunmadığı anlamına gelmez. Güncel bilgileri
+                doğrudan işletmeyle doğrulamanız önerilir.
             </p>
-        </footer>
+        </div>
 
-    </main>
+    </section>
 
-    <script>
-        const SUPABASE_URL =
-            "https://osppudrjzghjnyqnbcrr.supabase.co";
+    <footer class="text-center mt-10 pb-5">
+        <a href="./" class="text-sm font-semibold blue hover:underline">
+            Gluten Dedektifi Ana Sayfa
+        </a>
 
-        const SUPABASE_KEY =
-            "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
+        <p class="text-xs text-slate-400 mt-3">
+            Gluten Dedektifi · Glutensiz Yaşam Rehberi
+        </p>
+    </footer>
 
-        const FUNCTION_URL =
-            SUPABASE_URL + "/functions/v1/submit-place";
+</main>
 
-        const form = document.getElementById("mekanForm");
-        const button = document.getElementById("submitButton");
-        const message = document.getElementById("formMessage");
+<script>
+    const SUPABASE_URL =
+        "https://osppudrjzghjnyqnbcrr.supabase.co";
 
-        const photoInput = document.getElementById("photo");
-        const previewContainer = document.getElementById("previewContainer");
-        const photoPreview = document.getElementById("photoPreview");
+    const SUPABASE_KEY =
+        "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
 
-        let previewUrl = null;
+    const FUNCTION_URL =
+        SUPABASE_URL + "/functions/v1/submit-place";
 
-        function showMessage(text, isError = false) {
-            message.textContent = text;
+    const form = document.getElementById("mekanForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("formMessage");
 
-            message.className = "rounded-xl p-4 text-sm";
+    const photoInput = document.getElementById("photo");
+    const previewContainer = document.getElementById("previewContainer");
+    const photoPreview = document.getElementById("photoPreview");
 
-            if (isError) {
-                message.classList.add("bg-red-50", "text-red-700");
-            } else {
-                message.classList.add("bg-blue-50", "text-blue-800");
-            }
+    let previewUrl = null;
 
-            message.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.className = "rounded-xl p-4 text-sm";
+
+        if (isError) {
+            message.classList.add("bg-red-50", "text-red-700");
+        } else {
+            message.classList.add("bg-blue-50", "text-blue-800");
         }
 
-        photoInput.addEventListener("change", function () {
-            const file = photoInput.files[0];
+        message.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    photoInput.addEventListener("change", function () {
+        const file = photoInput.files[0];
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        previewContainer.classList.add("hidden");
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            photoInput.value = "";
+            showMessage(
+                "Lütfen JPG, PNG veya WEBP formatında bir fotoğraf seçin.",
+                true
+            );
+            return;
+        }
+
+        if (file.size > 25 * 1024 * 1024) {
+            photoInput.value = "";
+            showMessage("Fotoğraf 25 MB sınırını aşamaz.", true);
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        photoPreview.src = previewUrl;
+        previewContainer.classList.remove("hidden");
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (!form.reportValidity()) return;
+
+        const photo = photoInput.files[0];
+
+        if (!photo) {
+            showMessage("Lütfen bir fotoğraf seçin.", true);
+            return;
+        }
+
+        if (photo.size > 25 * 1024 * 1024) {
+            showMessage("Fotoğraf 25 MB sınırını aşamaz.", true);
+            return;
+        }
+
+        const captchaToken =
+            form.querySelector('[name="cf-turnstile-response"]')?.value;
+
+        if (!captchaToken) {
+            showMessage(
+                "Lütfen güvenlik doğrulamasını tamamlayın.",
+                true
+            );
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Gönderiliyor...";
+        message.className = "hidden";
+
+        try {
+            const formData = new FormData(form);
+
+            const response = await fetch(FUNCTION_URL, {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY
+                },
+                body: formData
+            });
+
+            const responseText = await response.text();
+
+            let result = {};
+
+            try {
+                result = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                result = { message: responseText };
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error ||
+                    result.message ||
+                    "Gönderim sırasında bir hata oluştu."
+                );
+            }
+
+            showMessage(
+                result.message ||
+                "Öneriniz başarıyla alındı. İncelendikten sonra yayımlanacaktır."
+            );
+
+            form.reset();
 
             if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
                 previewUrl = null;
             }
 
+            photoPreview.removeAttribute("src");
             previewContainer.classList.add("hidden");
 
-            if (!file) return;
-
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
-            if (!allowedTypes.includes(file.type)) {
-                photoInput.value = "";
-                showMessage(
-                    "Lütfen JPG, PNG veya WEBP formatında bir fotoğraf seçin.",
-                    true
-                );
-                return;
+            if (window.turnstile) {
+                window.turnstile.reset();
             }
 
-            if (file.size > 5 * 1024 * 1024) {
-                photoInput.value = "";
-                showMessage("Fotoğraf 5 MB sınırını aşamaz.", true);
-                return;
+        } catch (error) {
+            showMessage(
+                error.message ||
+                "Bağlantı hatası oluştu. Lütfen tekrar deneyin.",
+                true
+            );
+
+            if (window.turnstile) {
+                window.turnstile.reset();
             }
 
-            previewUrl = URL.createObjectURL(file);
-            photoPreview.src = previewUrl;
-            previewContainer.classList.remove("hidden");
-        });
-
-        form.addEventListener("submit", async function (event) {
-            event.preventDefault();
-
-            if (!form.reportValidity()) return;
-
-            const photo = photoInput.files[0];
-
-            if (!photo) {
-                showMessage("Lütfen bir fotoğraf seçin.", true);
-                return;
-            }
-
-            if (photo.size > 5 * 1024 * 1024) {
-                showMessage("Fotoğraf 5 MB sınırını aşamaz.", true);
-                return;
-            }
-
-            const captchaToken =
-                form.querySelector('[name="cf-turnstile-response"]')?.value;
-
-            if (!captchaToken) {
-                showMessage(
-                    "Lütfen güvenlik doğrulamasını tamamlayın.",
-                    true
-                );
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Gönderiliyor...";
-
-            message.className = "hidden";
-
-            try {
-                const formData = new FormData(form);
-
-                const response = await fetch(FUNCTION_URL, {
-                    method: "POST",
-                    headers: {
-                        "apikey": SUPABASE_KEY
-                    },
-                    body: formData
-                });
-
-                const responseText = await response.text();
-
-                let result = {};
-
-                try {
-                    result = responseText
-                        ? JSON.parse(responseText)
-                        : {};
-                } catch {
-                    result = { message: responseText };
-                }
-
-                if (!response.ok) {
-                    throw new Error(
-                        result.error ||
-                        result.message ||
-                        "Gönderim sırasında bir hata oluştu."
-                    );
-                }
-
-                showMessage(
-                    result.message ||
-                    "Öneriniz başarıyla alındı. İncelendikten sonra yayımlanacaktır."
-                );
-
-                form.reset();
-
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
-                    previewUrl = null;
-                }
-
-                photoPreview.removeAttribute("src");
-                previewContainer.classList.add("hidden");
-
-                if (window.turnstile) {
-                    window.turnstile.reset();
-                }
-
-            } catch (error) {
-                showMessage(
-                    error.message ||
-                    "Bağlantı hatası oluştu. Lütfen tekrar deneyin.",
-                    true
-                );
-
-                if (window.turnstile) {
-                    window.turnstile.reset();
-                }
-
-            } finally {
-                button.disabled = false;
-                button.textContent = "Mekân Önerisini Gönder →";
-            }
-        });
-    </script>
+        } finally {
+            button.disabled = false;
+            button.textContent = "Mekân Önerisini Gönder →";
+        }
+    });
+</script>
 
 </body>
 </html>
