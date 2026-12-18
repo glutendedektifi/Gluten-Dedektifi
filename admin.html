@@ -26,13 +26,13 @@
         <form id="loginForm" class="space-y-4">
             <div>
                 <label class="block text-sm font-semibold mb-2" for="email">E-posta</label>
-                <input id="email" type="email" required
+                <input id="email" type="email" required autocomplete="username"
                     class="w-full border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
                 <label class="block text-sm font-semibold mb-2" for="password">Şifre</label>
-                <input id="password" type="password" required
+                <input id="password" type="password" required autocomplete="current-password"
                     class="w-full border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
@@ -67,7 +67,7 @@
 
             <div class="flex justify-between items-center mb-4">
                 <p id="communityCount" class="text-sm text-slate-500"></p>
-                <button id="communityRefresh" class="text-blue-800 font-semibold text-sm hover:underline">
+                <button id="communityRefresh" type="button" class="text-blue-800 font-semibold text-sm hover:underline">
                     Yenile
                 </button>
             </div>
@@ -86,7 +86,7 @@
 
             <div class="flex justify-between items-center mb-4">
                 <p id="communityApprovedCount" class="text-sm text-slate-500"></p>
-                <button id="communityApprovedRefresh"
+                <button id="communityApprovedRefresh" type="button"
                     class="text-blue-800 font-semibold text-sm hover:underline">
                     Yenile
                 </button>
@@ -104,7 +104,7 @@
 
             <div class="flex justify-between items-center mb-4">
                 <p id="countText" class="text-sm text-slate-500"></p>
-                <button id="refreshButton" class="text-blue-800 font-semibold text-sm hover:underline">
+                <button id="refreshButton" type="button" class="text-blue-800 font-semibold text-sm hover:underline">
                     Yenile
                 </button>
             </div>
@@ -123,7 +123,7 @@
 
             <div class="flex justify-between items-center mb-4">
                 <p id="approvedCountText" class="text-sm text-slate-500"></p>
-                <button id="refreshApprovedButton"
+                <button id="refreshApprovedButton" type="button"
                     class="text-blue-800 font-semibold text-sm hover:underline">
                     Yenile
                 </button>
@@ -138,12 +138,14 @@
 <script>
 const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
+
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const loginSection = document.getElementById("loginSection");
 const adminSection = document.getElementById("adminSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
 
 const panelMessage = document.getElementById("panelMessage");
 const submissionsList = document.getElementById("submissionsList");
@@ -166,6 +168,43 @@ function showPanel() {
     loadCommunityApproved();
 }
 
+/* GİRİŞ FORMU: Bu eksik olay bağlayıcısı giriş sorununu giderir. */
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Giriş yapılıyor...";
+    loginMessage.textContent = "";
+    loginMessage.className = "text-sm mt-4 text-slate-500";
+
+    try {
+        const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) {
+            loginMessage.textContent = "Giriş başarısız: " + error.message;
+            loginMessage.className = "text-sm mt-4 text-red-600";
+            return;
+        }
+
+        if (data.session) {
+            showPanel();
+        }
+    } catch (error) {
+        console.error("Giriş hatası:", error);
+        loginMessage.textContent = "Bağlantı sırasında hata oluştu. Tekrar deneyin.";
+        loginMessage.className = "text-sm mt-4 text-red-600";
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Giriş Yap";
+    }
+});
+
 async function getPhotoUrl(path) {
     if (!path) return null;
 
@@ -181,14 +220,7 @@ async function getPhotoUrl(path) {
     return data.signedUrl;
 }
 
-function addCommunityEditField(
-    form,
-    labelText,
-    value,
-    maxLength,
-    multiline = false,
-    required = true
-) {
+function addCommunityEditField(form, labelText, value, maxLength, multiline = false, required = true) {
     const label = document.createElement("label");
     label.className = "block text-sm font-semibold text-slate-700";
     label.textContent = labelText;
@@ -199,8 +231,7 @@ function addCommunityEditField(
     field.value = value || "";
     field.maxLength = maxLength;
     field.required = required;
-    field.className =
-        "mt-1 block w-full rounded-xl border border-slate-300 p-3 font-normal";
+    field.className = "mt-1 block w-full rounded-xl border border-slate-300 p-3 font-normal";
 
     if (multiline) {
         field.rows = 5;
@@ -263,7 +294,7 @@ async function loadCommunityPending() {
         details.textContent = [
             item.author_name || "Ziyaretçi",
             item.price_text ? `Fiyat: ${item.price_text}` : "",
-            item.purchased_from,
+            item.purchased_from || "",
             new Date(item.created_at).toLocaleString("tr-TR")
         ].filter(Boolean).join(" · ");
 
@@ -383,7 +414,7 @@ async function loadCommunityApproved() {
         details.textContent = [
             item.author_name || "Anonim",
             item.price_text ? `Fiyat: ${item.price_text}` : "",
-            item.purchased_from,
+            item.purchased_from || "",
             new Date(item.created_at).toLocaleString("tr-TR")
         ].filter(Boolean).join(" · ");
 
@@ -425,22 +456,13 @@ async function loadCommunityApproved() {
         const fields = {};
 
         if (item.contribution_type === "product") {
-            fields.brand = addCommunityEditField(
-                editForm, "Marka", item.brand, 120
-            );
-            fields.product_name = addCommunityEditField(
-                editForm, "Ürün adı", item.product_name, 160
-            );
+            fields.brand = addCommunityEditField(editForm, "Marka", item.brand, 120);
+            fields.product_name = addCommunityEditField(editForm, "Ürün adı", item.product_name, 160);
             fields.price_text = addCommunityEditField(
                 editForm, "Fiyat (isteğe bağlı)", item.price_text, 80, false, false
             );
             fields.purchased_from = addCommunityEditField(
-                editForm,
-                "Nereden alındı? (isteğe bağlı)",
-                item.purchased_from,
-                160,
-                false,
-                false
+                editForm, "Nereden alındı? (isteğe bağlı)", item.purchased_from, 160, false, false
             );
         }
 
@@ -470,9 +492,7 @@ async function loadCommunityApproved() {
         cancelButton.textContent = "Vazgeç";
         cancelButton.className =
             "rounded-xl border border-slate-300 px-5 py-2 font-semibold hover:bg-white";
-        cancelButton.addEventListener("click", () => {
-            editForm.classList.add("hidden");
-        });
+        cancelButton.addEventListener("click", () => editForm.classList.add("hidden"));
 
         formButtons.append(saveButton, cancelButton);
         editForm.appendChild(formButtons);
@@ -481,7 +501,7 @@ async function loadCommunityApproved() {
             editForm.classList.toggle("hidden");
         });
 
-        editForm.addEventListener("submit", async event => {
+        editForm.addEventListener("submit", async (event) => {
             event.preventDefault();
 
             saveButton.disabled = true;
@@ -507,8 +527,7 @@ async function loadCommunityApproved() {
             );
 
             if (saveError) {
-                message.textContent =
-                    "Düzenleme kaydedilemedi: " + saveError.message;
+                message.textContent = "Düzenleme kaydedilemedi: " + saveError.message;
                 message.className = "text-sm mt-4 text-red-600";
                 saveButton.disabled = false;
                 saveButton.textContent = "Değişiklikleri Kaydet";
@@ -522,9 +541,7 @@ async function loadCommunityApproved() {
         });
 
         withdrawButton.addEventListener("click", async () => {
-            if (!confirm("Bu katkı yayından kaldırılıp bekleyenlere taşınsın mı?")) {
-                return;
-            }
+            if (!confirm("Bu katkı yayından kaldırılıp bekleyenlere taşınsın mı?")) return;
 
             withdrawButton.disabled = true;
             withdrawButton.textContent = "Kaldırılıyor...";
@@ -538,8 +555,7 @@ async function loadCommunityApproved() {
             );
 
             if (withdrawError) {
-                message.textContent =
-                    "Katkı yayından kaldırılamadı: " + withdrawError.message;
+                message.textContent = "Katkı yayından kaldırılamadı: " + withdrawError.message;
                 message.className = "text-sm mt-4 text-red-600";
                 withdrawButton.disabled = false;
                 withdrawButton.textContent = "Yayından Kaldır";
@@ -549,8 +565,7 @@ async function loadCommunityApproved() {
 
             await loadCommunityApproved();
             await loadCommunityPending();
-            message.textContent =
-                "Katkı yayından kaldırıldı ve bekleyenlere taşındı.";
+            message.textContent = "Katkı yayından kaldırıldı ve bekleyenlere taşındı.";
             message.className = "text-sm mt-4 text-emerald-700";
         });
 
@@ -641,6 +656,7 @@ async function loadSubmissions() {
         actions.className = "flex flex-wrap gap-3";
 
         const approveButton = document.createElement("button");
+        approveButton.type = "button";
         approveButton.textContent = "Onayla";
         approveButton.className =
             "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold";
@@ -649,6 +665,7 @@ async function loadSubmissions() {
         );
 
         const rejectButton = document.createElement("button");
+        rejectButton.type = "button";
         rejectButton.textContent = "Reddet";
         rejectButton.className =
             "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
@@ -706,8 +723,7 @@ async function loadApprovedPlaces() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        approvedMessage.textContent =
-            "Yayındaki mekânlar yüklenemedi: " + error.message;
+        approvedMessage.textContent = "Yayındaki mekânlar yüklenemedi: " + error.message;
         approvedMessage.className = "text-sm mt-4 text-red-600";
         console.error("Yayındaki mekânlar yükleme hatası:", error);
         return;
@@ -769,6 +785,7 @@ async function loadApprovedPlaces() {
         }
 
         const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
         deleteButton.textContent = "Mekânı Sil";
         deleteButton.className =
             "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
@@ -841,14 +858,20 @@ document.getElementById("refreshApprovedButton")
     .addEventListener("click", loadApprovedPlaces);
 
 document.getElementById("communityRefresh")
-    ?.addEventListener("click", loadCommunityPending);
+    .addEventListener("click", loadCommunityPending);
 
 document.getElementById("communityApprovedRefresh")
-    ?.addEventListener("click", loadCommunityApproved);
+    .addEventListener("click", loadCommunityApproved);
 
 document.getElementById("logoutButton")
-    .addEventListener("click", async function() {
-        await db.auth.signOut();
+    .addEventListener("click", async () => {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            console.error("Çıkış hatası:", error);
+            return;
+        }
+
         showLogin("Güvenli çıkış yapıldı.");
     });
 
@@ -862,6 +885,7 @@ db.auth.onAuthStateChange((_event, session) => {
 
     if (error) {
         showLogin("Oturum kontrol edilemedi. Sayfayı yenileyin.");
+        console.error("Oturum kontrol hatası:", error);
         return;
     }
 
