@@ -22,68 +22,312 @@
         </nav>
     </div>
 </header>
-<main class="max-w-3xl mx-auto w-full px-4 py-8 flex-grow">
-    <section class="text-center mb-8">
-        <h2 class="text-3xl font-bold text-slate-900">Paketli Ürün Öner</h2>
-        <p class="text-slate-500 mt-3">Denediğin glutensiz kek, poğaça, ekmek ve diğer paketli ürünleri toplulukla paylaş.</p>
+
+<main class="max-w-5xl mx-auto w-full px-4 py-8 flex-grow">
+    <section class="mb-5">
+        <h2 class="text-3xl font-bold text-slate-900">Paketli Glutensiz Ürünler</h2>
+        <p class="text-slate-500 mt-2">Topluluktan gelen ürün deneyimleri</p>
     </section>
 
-    <form id="productForm" class="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 sm:p-7 space-y-5">
-        <div>
-            <label for="brand" class="block text-sm font-semibold mb-2">Marka *</label>
-            <input id="brand" maxlength="120" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. XX markası">
-        </div>
-        <div>
-            <label for="productName" class="block text-sm font-semibold mb-2">Ürün adı *</label>
-            <input id="productName" maxlength="160" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. kakaolu kek">
-        </div>
-        <div class="grid sm:grid-cols-2 gap-4">
+    <div class="mb-6 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 via-white to-blue-50 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-2xl" aria-hidden="true">📣</span>
             <div>
-                <label for="price" class="block text-sm font-semibold mb-2">Fiyat (isteğe bağlı)</label>
-                <input id="price" maxlength="80" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. yaklaşık 80 TL">
-            </div>
-            <div>
-                <label for="store" class="block text-sm font-semibold mb-2">Nereden aldın? (isteğe bağlı)</label>
-                <input id="store" maxlength="160" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Market veya mağaza">
+                <h3 class="font-bold text-blue-950">Ürün önerini paylaş</h3>
+                <p class="text-sm text-slate-600 mt-1">Deneyimini toplulukla paylaş.</p>
             </div>
         </div>
-        <div>
-            <label for="experience" class="block text-sm font-semibold mb-2">Ürün deneyimin *</label>
-            <textarea id="experience" minlength="2" maxlength="2000" rows="4" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Tadı, dokusu ve deneyimin hakkında yaz..."></textarea>
-        </div>
-        <div>
-            <label for="author" class="block text-sm font-semibold mb-2">Görünen ad (isteğe bağlı)</label>
-            <input id="author" maxlength="60" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Boş bırakırsan Anonim görünür">
-        </div>
-        <div>
-            <label for="photos" class="block text-sm font-semibold mb-2">Fotoğraf (en fazla 2, isteğe bağlı)</label>
-            <input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="block w-full rounded-xl border border-slate-300 p-3">
-            <p class="text-xs text-slate-500 mt-1">Her fotoğraf 8 MB, toplamı 16 MB sınırında olmalı.</p>
-            <div id="photoPreview" class="grid grid-cols-2 gap-3 mt-3"></div>
-        </div>
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGXdF6OfnwsQbP49"></div>
-        <button id="sendButton" type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-3 rounded-xl disabled:opacity-50">Ürün Önerisini Gönder</button>
-        <p id="formMessage" class="hidden rounded-xl p-3 text-sm" role="status"></p>
-        <p class="text-xs leading-relaxed text-slate-500">Ürün deneyimleri kullanıcı beyanıdır ve ürünün çölyak açısından güvenli olduğunu garanti etmez. İçerik değişebileceğinden tüketmeden önce ambalajı kontrol edin.</p>
-    </form>
+        <button id="openProductForm" type="button" class="shrink-0 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-3 font-semibold text-white shadow-md transition hover:from-blue-800 hover:to-indigo-800 focus:outline-none focus:ring-4 focus:ring-blue-200">
+            + Ürün Öner
+        </button>
+    </div>
 
-    <section class="mt-10">
-        <h3 class="text-xl font-bold text-slate-900 mb-4">Onaylı ürün deneyimleri</h3>
-        <div id="productList" class="space-y-4"><p class="text-sm text-slate-500">Ürün önerileri yükleniyor...</p></div>
+    <div role="note" class="mb-8 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-950">
+        Ürün deneyimleri kullanıcı paylaşımıdır; Gluten Dedektifi tarafından doğrulanmaz veya güvenlik garantisi verilmez. Tüketmeden önce güncel etiketi kontrol edin.
+    </div>
+
+    <section class="mb-10">
+        <h3 class="text-xl font-bold text-slate-900 mb-4">Topluluk önerileri</h3>
+        <div id="productList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <p class="text-sm text-slate-500">Ürün önerileri yükleniyor...</p>
+        </div>
+    </section>
+
+    <section id="productFormCard" class="hidden scroll-mt-6 bg-white rounded-2xl shadow-sm border border-blue-100 p-5 sm:p-7">
+        <div class="mb-5">
+            <h3 class="text-xl font-bold text-slate-900">Ürün deneyimini paylaş</h3>
+            <p class="mt-1 text-sm text-slate-500">Gönderin incelendikten sonra ürün önerileri arasında yayımlanır.</p>
+        </div>
+
+        <form id="productForm" class="space-y-5">
+            <div>
+                <label for="brand" class="block text-sm font-semibold mb-2">Marka *</label>
+                <input id="brand" maxlength="120" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. XX markası">
+            </div>
+
+            <div>
+                <label for="productName" class="block text-sm font-semibold mb-2">Ürün adı *</label>
+                <input id="productName" maxlength="160" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. kakaolu kek">
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="price" class="block text-sm font-semibold mb-2">Fiyat (isteğe bağlı)</label>
+                    <input id="price" maxlength="80" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Örn. yaklaşık 80 TL">
+                </div>
+                <div>
+                    <label for="store" class="block text-sm font-semibold mb-2">Nereden aldın? (isteğe bağlı)</label>
+                    <input id="store" maxlength="160" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Market veya mağaza">
+                </div>
+            </div>
+
+            <div>
+                <label for="experience" class="block text-sm font-semibold mb-2">Ürün deneyimin *</label>
+                <textarea id="experience" minlength="2" maxlength="2000" rows="4" required class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Tadı, dokusu ve deneyimin hakkında yaz..."></textarea>
+            </div>
+
+            <div>
+                <label for="author" class="block text-sm font-semibold mb-2">Görünen ad (isteğe bağlı)</label>
+                <input id="author" maxlength="60" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Boş bırakırsan Anonim görünür">
+            </div>
+
+            <div>
+                <label for="photos" class="block text-sm font-semibold mb-2">Fotoğraf (en fazla 2, isteğe bağlı)</label>
+                <input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="block w-full rounded-xl border border-slate-300 p-3">
+                <p class="text-xs text-slate-500 mt-1">Her fotoğraf 8 MB, toplamı 16 MB sınırında olmalı.</p>
+                <div id="photoPreview" class="grid grid-cols-2 gap-3 mt-3"></div>
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGXdF6OfnwsQbP49"></div>
+
+            <button id="sendButton" type="submit" class="w-full rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-5 py-3 font-semibold text-white shadow-md transition hover:from-blue-800 hover:to-indigo-800 disabled:opacity-50">
+                Ürün Önerisini Gönder
+            </button>
+            <p id="formMessage" class="hidden rounded-xl p-3 text-sm" role="status"></p>
+        </form>
     </section>
 </main>
-<footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-400 py-6">Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi</footer>
+
+<footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-400 py-6">
+    Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
+</footer>
+
 <script>
 const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const form = document.getElementById("productForm");
 const photoInput = document.getElementById("photos");
 const message = document.getElementById("formMessage");
-function showMessage(text, error=false){message.textContent=text;message.className="rounded-xl p-3 text-sm "+(error?"bg-rose-50 text-rose-700":"bg-emerald-50 text-emerald-700");}
-photoInput.addEventListener("change",()=>{const files=[...photoInput.files];if(files.length>2||files.some(f=>f.size>8*1024*1024)||files.reduce((n,f)=>n+f.size,0)>16*1024*1024){photoInput.value="";document.getElementById("photoPreview").replaceChildren();showMessage("En fazla 2 fotoğraf seç; her biri 8 MB sınırını aşmasın.",true);return;}const root=document.getElementById("photoPreview");root.replaceChildren();files.forEach(file=>{const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Fotoğraf önizlemesi";img.className="h-32 w-full rounded-lg object-cover";root.append(img);});});
-form.addEventListener("submit",async event=>{event.preventDefault();const files=[...photoInput.files];if(files.length>2||files.some(f=>f.size>8*1024*1024)||files.reduce((n,f)=>n+f.size,0)>16*1024*1024){showMessage("Fotoğraf sınırlarını kontrol et.",true);return;}const token=form.querySelector('[name="cf-turnstile-response"]')?.value;if(!token){showMessage("Lütfen güvenlik doğrulamasını tamamla.",true);return;}const button=document.getElementById("sendButton");button.disabled=true;button.textContent="Gönderiliyor...";try{const body=new FormData();body.append("contribution_type","product");body.append("brand",document.getElementById("brand").value.trim());body.append("product_name",document.getElementById("productName").value.trim());body.append("price_text",document.getElementById("price").value.trim());body.append("purchased_from",document.getElementById("store").value.trim());body.append("experience",document.getElementById("experience").value.trim());body.append("author_name",document.getElementById("author").value.trim()||"Anonim");body.append("cf-turnstile-response",token);files.forEach(file=>body.append("photos",file));const response=await fetch(SUPABASE_URL+"/functions/v1/submit-contribution",{method:"POST",headers:{apikey:SUPABASE_KEY},body});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Gönderim sırasında hata oluştu.");form.reset();document.getElementById("photoPreview").replaceChildren();if(window.turnstile)window.turnstile.reset();showMessage(result.message||"Ürün önerin inceleme için alındı.");}catch(error){showMessage(error.message||"Bağlantı hatası oluştu.",true);if(window.turnstile)window.turnstile.reset();}finally{button.disabled=false;button.textContent="Ürün Önerisini Gönder";}});
-async function loadProducts(){const root=document.getElementById("productList");const {data,error}=await db.from("community_contributions").select("brand,product_name,experience,price_text,purchased_from,author_name,photo_paths,created_at").eq("contribution_type","product").eq("status","approved").order("created_at",{ascending:false}).limit(50);root.replaceChildren();if(error){root.textContent="Ürün önerileri yüklenemedi.";console.error(error);return;}if(!data?.length){root.textContent="Henüz onaylı ürün önerisi yok.";return;}for(const item of data){const card=document.createElement("article");card.className="bg-white border border-blue-100 rounded-2xl p-5 shadow-sm";const title=document.createElement("h4");title.className="font-bold text-blue-950";title.textContent=`${item.brand} — ${item.product_name}`;const body=document.createElement("p");body.className="text-sm text-slate-700 mt-2 whitespace-pre-wrap";body.textContent=item.experience;const meta=document.createElement("p");meta.className="text-xs text-slate-500 mt-2";meta.textContent=[item.author_name||"Anonim",item.price_text,item.purchased_from,new Date(item.created_at).toLocaleDateString("tr-TR")].filter(Boolean).join(" · ");card.append(title,body,meta);for(const path of item.photo_paths||[]){const {data:photo}=await db.storage.from("place-photos").createSignedUrl(path,3600);if(photo?.signedUrl){const img=document.createElement("img");img.src=photo.signedUrl;img.alt="Ürün fotoğrafı";img.loading="lazy";img.className="mt-3 inline-block h-32 w-32 rounded-lg object-cover mr-2";card.append(img);}}root.append(card);}}
+
+document.getElementById("openProductForm").addEventListener("click", () => {
+    const target = document.getElementById("productFormCard");
+    target.classList.remove("hidden");
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => {
+        document.getElementById("brand").focus({ preventScroll: true });
+    }, 350);
+});
+
+function showMessage(text, error = false) {
+    message.textContent = text;
+    message.className = "rounded-xl p-3 text-sm " +
+        (error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700");
+}
+
+photoInput.addEventListener("change", () => {
+    const files = [...photoInput.files];
+
+    if (
+        files.length > 2 ||
+        files.some(file => file.size > 8 * 1024 * 1024) ||
+        files.reduce((total, file) => total + file.size, 0) > 16 * 1024 * 1024
+    ) {
+        photoInput.value = "";
+        document.getElementById("photoPreview").replaceChildren();
+        showMessage("En fazla 2 fotoğraf seç; her biri 8 MB sınırını aşmasın.", true);
+        return;
+    }
+
+    const root = document.getElementById("photoPreview");
+    root.replaceChildren();
+
+    files.forEach(file => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.alt = "Fotoğraf önizlemesi";
+        img.className = "h-32 w-full rounded-lg object-cover";
+        root.append(img);
+    });
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const files = [...photoInput.files];
+
+    if (
+        files.length > 2 ||
+        files.some(file => file.size > 8 * 1024 * 1024) ||
+        files.reduce((total, file) => total + file.size, 0) > 16 * 1024 * 1024
+    ) {
+        showMessage("Fotoğraf sınırlarını kontrol et.", true);
+        return;
+    }
+
+    const token = form.querySelector('[name="cf-turnstile-response"]')?.value;
+    if (!token) {
+        showMessage("Lütfen güvenlik doğrulamasını tamamla.", true);
+        return;
+    }
+
+    const button = document.getElementById("sendButton");
+    button.disabled = true;
+    button.textContent = "Gönderiliyor...";
+
+    try {
+        const body = new FormData();
+        body.append("contribution_type", "product");
+        body.append("brand", document.getElementById("brand").value.trim());
+        body.append("product_name", document.getElementById("productName").value.trim());
+        body.append("price_text", document.getElementById("price").value.trim());
+        body.append("purchased_from", document.getElementById("store").value.trim());
+        body.append("experience", document.getElementById("experience").value.trim());
+        body.append("author_name", document.getElementById("author").value.trim() || "Anonim");
+        body.append("cf-turnstile-response", token);
+        files.forEach(file => body.append("photos", file));
+
+        const response = await fetch(SUPABASE_URL + "/functions/v1/submit-contribution", {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY },
+            body
+        });
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(result.error || "Gönderim sırasında hata oluştu.");
+        }
+
+        form.reset();
+        document.getElementById("photoPreview").replaceChildren();
+        if (window.turnstile) window.turnstile.reset();
+        showMessage(result.message || "Ürün önerin inceleme için alındı.");
+    } catch (error) {
+        showMessage(error.message || "Bağlantı hatası oluştu.", true);
+        if (window.turnstile) window.turnstile.reset();
+    } finally {
+        button.disabled = false;
+        button.textContent = "Ürün Önerisini Gönder";
+    }
+});
+
+async function loadProducts() {
+    const root = document.getElementById("productList");
+
+    const { data, error } = await db
+        .from("community_contributions")
+        .select("brand,product_name,experience,price_text,purchased_from,author_name,photo_paths,created_at")
+        .eq("contribution_type", "product")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+    root.replaceChildren();
+
+    if (error) {
+        root.textContent = "Ürün önerileri yüklenemedi.";
+        console.error(error);
+        return;
+    }
+
+    if (!data?.length) {
+        root.textContent = "Henüz onaylı ürün önerisi yok.";
+        return;
+    }
+
+    for (const item of data) {
+        const card = document.createElement("article");
+        card.className = "grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-4 bg-white border border-blue-100 rounded-2xl p-5 shadow-sm";
+
+        const gallery = document.createElement("div");
+        gallery.className = "space-y-2";
+
+        const mainImage = document.createElement("img");
+        mainImage.alt = `${item.brand || ""} ${item.product_name || "ürün"} fotoğrafı`;
+        mainImage.loading = "lazy";
+        mainImage.className = "w-full h-36 rounded-xl object-cover bg-slate-100";
+        gallery.appendChild(mainImage);
+
+        const photoPaths = (item.photo_paths || []).slice(0, 2);
+        const photoUrls = [];
+
+        for (const path of photoPaths) {
+            const { data: photo, error: photoError } = await db
+                .storage
+                .from("place-photos")
+                .createSignedUrl(path, 3600);
+
+            if (!photoError && photo?.signedUrl) {
+                photoUrls.push(photo.signedUrl);
+            }
+        }
+
+        if (photoUrls.length) {
+            mainImage.src = photoUrls[0];
+
+            if (photoUrls.length > 1) {
+                const switchPhoto = document.createElement("button");
+                switchPhoto.type = "button";
+                switchPhoto.className = "w-full rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50";
+
+                let showingSecond = false;
+                switchPhoto.textContent = "▧  2. fotoğrafı gör";
+
+                switchPhoto.addEventListener("click", () => {
+                    showingSecond = !showingSecond;
+                    mainImage.src = photoUrls[showingSecond ? 1 : 0];
+                    switchPhoto.textContent = showingSecond
+                        ? "▧  1. fotoğrafa dön"
+                        : "▧  2. fotoğrafı gör";
+                });
+
+                gallery.appendChild(switchPhoto);
+            }
+        } else {
+            mainImage.classList.add("hidden");
+
+            const noPhoto = document.createElement("div");
+            noPhoto.className = "flex h-36 items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-400";
+            noPhoto.textContent = "Fotoğraf yok";
+            gallery.appendChild(noPhoto);
+        }
+
+        const content = document.createElement("div");
+
+        const title = document.createElement("h4");
+        title.className = "font-bold text-blue-950";
+        title.textContent = `${item.brand} — ${item.product_name}`;
+
+        const body = document.createElement("p");
+        body.className = "text-sm text-slate-700 mt-2 whitespace-pre-wrap";
+        body.textContent = item.experience;
+
+        const meta = document.createElement("p");
+        meta.className = "text-xs text-slate-500 mt-3";
+        meta.textContent = [
+            item.author_name || "Anonim",
+            item.price_text,
+            item.purchased_from,
+            new Date(item.created_at).toLocaleDateString("tr-TR")
+        ].filter(Boolean).join(" · ");
+
+        content.append(title, body, meta);
+        card.append(gallery, content);
+        root.append(card);
+    }
+}
+
 loadProducts();
 </script>
 </body>
