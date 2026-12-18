@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -20,7 +19,6 @@
 
 <main class="max-w-3xl mx-auto px-4 py-8">
 
-    <!-- GİRİŞ -->
     <section id="loginSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto">
         <h2 class="text-xl font-bold mb-2">Yönetici Girişi</h2>
         <p class="text-sm text-slate-500 mb-6">Devam etmek için yönetici hesabınızla giriş yapın.</p>
@@ -47,25 +45,12 @@
         <p id="loginMessage" class="text-sm mt-4" role="status"></p>
     </section>
 
-    <!-- YÖNETİM PANELİ -->
     <section id="adminSection" class="hidden">
-        <section class="mt-12">
-  <div class="border-b border-slate-200 pb-4 mb-5">
-    <h3 class="text-xl font-bold text-blue-950">Bekleyen yorumlar ve ürün önerileri</h3>
-    <p class="text-sm text-slate-500 mt-1">Katkılar onaylanmadan ziyaretçilere gösterilmez.</p>
-  </div>
-  <div class="flex justify-between items-center mb-4">
-    <p id="communityCount" class="text-sm text-slate-500"></p>
-    <button id="communityRefresh" class="text-blue-800 font-semibold text-sm hover:underline">Yenile</button>
-  </div>
-  <div id="communityPending" class="space-y-4"></div>
-  <p id="communityMessage" class="text-sm mt-4" role="status"></p>
-</section>
 
         <div class="flex flex-wrap justify-between items-center gap-3 mb-8">
             <div>
                 <h2 class="text-2xl font-bold">Yönetim Paneli</h2>
-                <p class="text-sm text-slate-500">Mekân önerilerini ve yayındaki mekânları yönetin.</p>
+                <p class="text-sm text-slate-500">Mekân önerilerini ve topluluk katkılarını yönetin.</p>
             </div>
 
             <button id="logoutButton"
@@ -74,7 +59,43 @@
             </button>
         </div>
 
-        <!-- BEKLEYEN ÖNERİLER -->
+        <section class="mb-12">
+            <div class="border-b border-slate-200 pb-4 mb-5">
+                <h3 class="text-xl font-bold text-blue-950">Bekleyen yorumlar ve ürün önerileri</h3>
+                <p class="text-sm text-slate-500 mt-1">Katkılar onaylanmadan ziyaretçilere gösterilmez.</p>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <p id="communityCount" class="text-sm text-slate-500"></p>
+                <button id="communityRefresh" class="text-blue-800 font-semibold text-sm hover:underline">
+                    Yenile
+                </button>
+            </div>
+
+            <div id="communityPending" class="space-y-4"></div>
+            <p id="communityMessage" class="text-sm mt-4" role="status"></p>
+        </section>
+
+        <section class="mb-12">
+            <div class="border-b border-slate-200 pb-4 mb-5">
+                <h3 class="text-xl font-bold text-blue-950">Yayındaki yorum ve ürün önerileri</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    Onaylanmış katkıları düzenleyebilir veya yayından kaldırabilirsiniz.
+                </p>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <p id="communityApprovedCount" class="text-sm text-slate-500"></p>
+                <button id="communityApprovedRefresh"
+                    class="text-blue-800 font-semibold text-sm hover:underline">
+                    Yenile
+                </button>
+            </div>
+
+            <div id="communityApprovedList" class="space-y-4"></div>
+            <p id="communityApprovedMessage" class="text-sm mt-4" role="status"></p>
+        </section>
+
         <section class="mb-12">
             <div class="border-b border-slate-200 pb-4 mb-5">
                 <h3 class="text-xl font-bold text-blue-950">Bekleyen Mekân Önerileri</h3>
@@ -83,8 +104,7 @@
 
             <div class="flex justify-between items-center mb-4">
                 <p id="countText" class="text-sm text-slate-500"></p>
-                <button id="refreshButton"
-                    class="text-blue-800 font-semibold text-sm hover:underline">
+                <button id="refreshButton" class="text-blue-800 font-semibold text-sm hover:underline">
                     Yenile
                 </button>
             </div>
@@ -93,7 +113,6 @@
             <p id="panelMessage" class="text-sm mt-4" role="status"></p>
         </section>
 
-        <!-- YAYINDAKİ MEKÂNLAR -->
         <section>
             <div class="border-b border-slate-200 pb-4 mb-5">
                 <h3 class="text-xl font-bold text-blue-950">Yayındaki Mekânlar</h3>
@@ -113,16 +132,13 @@
             <div id="approvedPlacesList" class="space-y-4"></div>
             <p id="approvedMessage" class="text-sm mt-4" role="status"></p>
         </section>
-
     </section>
 </main>
 
 <script>
 const SUPABASE_URL = "https://osppudrjzghjnyqnbcrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ALGdx55sSO07jKI8BwfXzQ_KHwRHxOQ";
-
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const loginSection = document.getElementById("loginSection");
 const adminSection = document.getElementById("adminSection");
@@ -131,10 +147,8 @@ const loginMessage = document.getElementById("loginMessage");
 
 const panelMessage = document.getElementById("panelMessage");
 const submissionsList = document.getElementById("submissionsList");
-
 const approvedMessage = document.getElementById("approvedMessage");
 const approvedPlacesList = document.getElementById("approvedPlacesList");
-
 
 function showLogin(message = "") {
     loginSection.classList.remove("hidden");
@@ -142,43 +156,16 @@ function showLogin(message = "") {
     loginMessage.textContent = message;
 }
 
-
 function showPanel() {
     loginSection.classList.add("hidden");
     adminSection.classList.remove("hidden");
 
     loadSubmissions();
     loadApprovedPlaces();
+    loadCommunityPending();
+    loadCommunityApproved();
 }
 
-
-// GİRİŞ
-loginForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const button = document.getElementById("loginButton");
-
-    button.disabled = true;
-    button.textContent = "Giriş yapılıyor...";
-    loginMessage.textContent = "";
-
-    const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-    });
-
-    button.disabled = false;
-    button.textContent = "Giriş Yap";
-
-    if (error) {
-        loginMessage.textContent =
-            "Giriş başarısız. E-posta ve şifrenizi kontrol edin.";
-        loginMessage.className = "text-sm mt-4 text-red-600";
-    }
-});
-
-
-// FOTOĞRAF URL'Sİ
 async function getPhotoUrl(path) {
     if (!path) return null;
 
@@ -194,13 +181,389 @@ async function getPhotoUrl(path) {
     return data.signedUrl;
 }
 
+function addCommunityEditField(
+    form,
+    labelText,
+    value,
+    maxLength,
+    multiline = false,
+    required = true
+) {
+    const label = document.createElement("label");
+    label.className = "block text-sm font-semibold text-slate-700";
+    label.textContent = labelText;
 
-// BEKLEYEN ÖNERİLERİ YÜKLE
+    const field = document.createElement(multiline ? "textarea" : "input");
+    if (!multiline) field.type = "text";
+
+    field.value = value || "";
+    field.maxLength = maxLength;
+    field.required = required;
+    field.className =
+        "mt-1 block w-full rounded-xl border border-slate-300 p-3 font-normal";
+
+    if (multiline) {
+        field.rows = 5;
+        field.minLength = 2;
+    }
+
+    label.appendChild(field);
+    form.appendChild(label);
+    return field;
+}
+
+async function loadCommunityPending() {
+    const list = document.getElementById("communityPending");
+    const message = document.getElementById("communityMessage");
+    const count = document.getElementById("communityCount");
+
+    if (!list || !message || !count) return;
+
+    list.replaceChildren();
+    message.textContent = "Katkılar yükleniyor…";
+    message.className = "text-sm mt-4 text-slate-500";
+    count.textContent = "";
+
+    const { data, error } = await db
+        .from("community_contributions")
+        .select("id,contribution_type,place_id,place_name,brand,product_name,experience,price_text,purchased_from,author_name,photo_paths,created_at")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        message.textContent = "Katkılar yüklenemedi: " + error.message;
+        message.className = "text-sm mt-4 text-red-600";
+        return;
+    }
+
+    count.textContent = `${data.length} bekleyen katkı`;
+    message.textContent = "";
+
+    if (!data.length) {
+        message.textContent = "Bekleyen yorum veya ürün önerisi yok.";
+        return;
+    }
+
+    for (const item of data) {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+
+        const title = document.createElement("h4");
+        title.className = "font-bold text-lg text-blue-950 mb-2";
+        title.textContent = item.contribution_type === "product"
+            ? `Ürün: ${item.brand || ""} — ${item.product_name || ""}`
+            : `Mekân yorumu: ${item.place_name || "Mekân"}`;
+
+        const body = document.createElement("p");
+        body.className = "text-sm whitespace-pre-wrap mb-3";
+        body.textContent = item.experience || "";
+
+        const details = document.createElement("p");
+        details.className = "text-xs text-slate-500 mb-3";
+        details.textContent = [
+            item.author_name || "Ziyaretçi",
+            item.price_text ? `Fiyat: ${item.price_text}` : "",
+            item.purchased_from,
+            new Date(item.created_at).toLocaleString("tr-TR")
+        ].filter(Boolean).join(" · ");
+
+        card.append(title, body, details);
+
+        for (const path of item.photo_paths || []) {
+            const { data: photo, error: photoError } = await db.storage
+                .from("place-photos")
+                .createSignedUrl(path, 600);
+
+            if (!photoError && photo?.signedUrl) {
+                const img = document.createElement("img");
+                img.src = photo.signedUrl;
+                img.alt = "Katkı fotoğrafı";
+                img.className = "inline-block h-32 w-32 rounded-lg object-cover mr-2 mb-3";
+                card.appendChild(img);
+            }
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "flex flex-wrap gap-3";
+
+        for (const [action, label] of [["approve", "Onayla"], ["reject", "Reddet"]]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.className = action === "approve"
+                ? "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold"
+                : "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
+
+            button.addEventListener("click", async () => {
+                const question = action === "approve"
+                    ? "Bu katkı yayımlansın mı?"
+                    : "Bu katkı reddedilsin mi?";
+
+                if (!confirm(question)) return;
+
+                button.disabled = true;
+
+                const { error: reviewError } = await db.rpc(
+                    "admin_review_contribution",
+                    { p_contribution_id: item.id, p_action: action }
+                );
+
+                if (reviewError) {
+                    message.textContent = "İşlem başarısız: " + reviewError.message;
+                    message.className = "text-sm mt-4 text-red-600";
+                    button.disabled = false;
+                    return;
+                }
+
+                message.textContent = action === "approve"
+                    ? "Katkı yayımlandı."
+                    : "Katkı reddedildi.";
+                message.className = "text-sm mt-4 text-blue-800";
+
+                await loadCommunityPending();
+                if (action === "approve") await loadCommunityApproved();
+            });
+
+            actions.appendChild(button);
+        }
+
+        card.appendChild(actions);
+        list.appendChild(card);
+    }
+}
+
+async function loadCommunityApproved() {
+    const list = document.getElementById("communityApprovedList");
+    const message = document.getElementById("communityApprovedMessage");
+    const count = document.getElementById("communityApprovedCount");
+
+    list.replaceChildren();
+    message.textContent = "Yayındaki katkılar yükleniyor...";
+    message.className = "text-sm mt-4 text-slate-500";
+    count.textContent = "";
+
+    const { data, error } = await db
+        .from("community_contributions")
+        .select("id,contribution_type,place_name,brand,product_name,experience,price_text,purchased_from,author_name,photo_paths,created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+    if (error) {
+        message.textContent = "Yayındaki katkılar yüklenemedi: " + error.message;
+        message.className = "text-sm mt-4 text-red-600";
+        console.error("Yayındaki katkılar yükleme hatası:", error);
+        return;
+    }
+
+    count.textContent = `${data.length} yayındaki katkı`;
+    message.textContent = "";
+
+    if (!data.length) {
+        message.textContent = "Yayında katkı bulunmuyor.";
+        return;
+    }
+
+    for (const item of data) {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+
+        const title = document.createElement("h4");
+        title.className = "font-bold text-lg text-blue-950 mb-2";
+        title.textContent = item.contribution_type === "product"
+            ? `Ürün: ${item.brand || ""} — ${item.product_name || ""}`
+            : `Mekân yorumu: ${item.place_name || "Mekân"}`;
+
+        const body = document.createElement("p");
+        body.className = "text-sm whitespace-pre-wrap mb-3";
+        body.textContent = item.experience || "";
+
+        const details = document.createElement("p");
+        details.className = "text-xs text-slate-500 mb-3";
+        details.textContent = [
+            item.author_name || "Anonim",
+            item.price_text ? `Fiyat: ${item.price_text}` : "",
+            item.purchased_from,
+            new Date(item.created_at).toLocaleString("tr-TR")
+        ].filter(Boolean).join(" · ");
+
+        card.append(title, body, details);
+
+        for (const path of (item.photo_paths || []).slice(0, 2)) {
+            const { data: photo, error: photoError } = await db.storage
+                .from("place-photos")
+                .createSignedUrl(path, 600);
+
+            if (!photoError && photo?.signedUrl) {
+                const img = document.createElement("img");
+                img.src = photo.signedUrl;
+                img.alt = "Yayındaki katkı fotoğrafı";
+                img.className = "inline-block h-24 w-24 rounded-lg object-cover mr-2 mb-3";
+                card.appendChild(img);
+            }
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "flex flex-wrap gap-3 mt-2";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Düzenle";
+        editButton.className =
+            "rounded-xl bg-blue-900 px-5 py-2 font-semibold text-white hover:bg-blue-800";
+
+        const withdrawButton = document.createElement("button");
+        withdrawButton.type = "button";
+        withdrawButton.textContent = "Yayından Kaldır";
+        withdrawButton.className =
+            "rounded-xl border border-amber-300 px-5 py-2 font-semibold text-amber-800 hover:bg-amber-50";
+
+        const editForm = document.createElement("form");
+        editForm.className =
+            "hidden mt-4 space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-4";
+
+        const fields = {};
+
+        if (item.contribution_type === "product") {
+            fields.brand = addCommunityEditField(
+                editForm, "Marka", item.brand, 120
+            );
+            fields.product_name = addCommunityEditField(
+                editForm, "Ürün adı", item.product_name, 160
+            );
+            fields.price_text = addCommunityEditField(
+                editForm, "Fiyat (isteğe bağlı)", item.price_text, 80, false, false
+            );
+            fields.purchased_from = addCommunityEditField(
+                editForm,
+                "Nereden alındı? (isteğe bağlı)",
+                item.purchased_from,
+                160,
+                false,
+                false
+            );
+        }
+
+        fields.experience = addCommunityEditField(
+            editForm,
+            item.contribution_type === "product" ? "Ürün deneyimi" : "Yorum",
+            item.experience,
+            2000,
+            true
+        );
+
+        fields.author_name = addCommunityEditField(
+            editForm, "Görünen ad (boş bırakılırsa Anonim)", item.author_name, 60, false, false
+        );
+
+        const formButtons = document.createElement("div");
+        formButtons.className = "flex flex-wrap gap-3";
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "submit";
+        saveButton.textContent = "Değişiklikleri Kaydet";
+        saveButton.className =
+            "rounded-xl bg-blue-900 px-5 py-2 font-semibold text-white hover:bg-blue-800";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.textContent = "Vazgeç";
+        cancelButton.className =
+            "rounded-xl border border-slate-300 px-5 py-2 font-semibold hover:bg-white";
+        cancelButton.addEventListener("click", () => {
+            editForm.classList.add("hidden");
+        });
+
+        formButtons.append(saveButton, cancelButton);
+        editForm.appendChild(formButtons);
+
+        editButton.addEventListener("click", () => {
+            editForm.classList.toggle("hidden");
+        });
+
+        editForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Kaydediliyor...";
+
+            const args = {
+                p_contribution_id: item.id,
+                p_action: "edit",
+                p_experience: fields.experience.value.trim(),
+                p_author_name: fields.author_name.value.trim()
+            };
+
+            if (item.contribution_type === "product") {
+                args.p_brand = fields.brand.value.trim();
+                args.p_product_name = fields.product_name.value.trim();
+                args.p_price_text = fields.price_text.value.trim();
+                args.p_purchased_from = fields.purchased_from.value.trim();
+            }
+
+            const { error: saveError } = await db.rpc(
+                "admin_update_community_contribution",
+                args
+            );
+
+            if (saveError) {
+                message.textContent =
+                    "Düzenleme kaydedilemedi: " + saveError.message;
+                message.className = "text-sm mt-4 text-red-600";
+                saveButton.disabled = false;
+                saveButton.textContent = "Değişiklikleri Kaydet";
+                console.error("Katkı düzenleme hatası:", saveError);
+                return;
+            }
+
+            await loadCommunityApproved();
+            message.textContent = "Değişiklikler kaydedildi.";
+            message.className = "text-sm mt-4 text-emerald-700";
+        });
+
+        withdrawButton.addEventListener("click", async () => {
+            if (!confirm("Bu katkı yayından kaldırılıp bekleyenlere taşınsın mı?")) {
+                return;
+            }
+
+            withdrawButton.disabled = true;
+            withdrawButton.textContent = "Kaldırılıyor...";
+
+            const { error: withdrawError } = await db.rpc(
+                "admin_update_community_contribution",
+                {
+                    p_contribution_id: item.id,
+                    p_action: "withdraw"
+                }
+            );
+
+            if (withdrawError) {
+                message.textContent =
+                    "Katkı yayından kaldırılamadı: " + withdrawError.message;
+                message.className = "text-sm mt-4 text-red-600";
+                withdrawButton.disabled = false;
+                withdrawButton.textContent = "Yayından Kaldır";
+                console.error("Katkı yayından kaldırma hatası:", withdrawError);
+                return;
+            }
+
+            await loadCommunityApproved();
+            await loadCommunityPending();
+            message.textContent =
+                "Katkı yayından kaldırıldı ve bekleyenlere taşındı.";
+            message.className = "text-sm mt-4 text-emerald-700";
+        });
+
+        actions.append(editButton, withdrawButton);
+        card.append(actions, editForm);
+        list.appendChild(card);
+    }
+}
+
 async function loadSubmissions() {
-    submissionsList.innerHTML = "";
+    submissionsList.replaceChildren();
     panelMessage.textContent = "Öneriler yükleniyor...";
     panelMessage.className = "text-sm mt-4 text-slate-500";
-
     document.getElementById("countText").textContent = "";
 
     const { data, error } = await db
@@ -217,10 +580,9 @@ async function loadSubmissions() {
     }
 
     panelMessage.textContent = "";
-    document.getElementById("countText").textContent =
-        data.length + " bekleyen öneri";
+    document.getElementById("countText").textContent = `${data.length} bekleyen öneri`;
 
-    if (data.length === 0) {
+    if (!data.length) {
         submissionsList.innerHTML = `
             <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
                 <p class="text-slate-500">Şu anda bekleyen mekân önerisi yok.</p>
@@ -230,8 +592,7 @@ async function loadSubmissions() {
 
     for (const item of data) {
         const card = document.createElement("article");
-        card.className =
-            "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
 
         const title = document.createElement("h4");
         title.className = "font-bold text-lg text-blue-950 mb-3";
@@ -239,18 +600,15 @@ async function loadSubmissions() {
 
         const address = document.createElement("p");
         address.className = "text-sm text-slate-600 mb-2";
-        address.textContent =
-            "Adres: " + (item.address || "Belirtilmemiş");
+        address.textContent = "Adres: " + (item.address || "Belirtilmemiş");
 
         const description = document.createElement("p");
-        description.className =
-            "text-sm text-slate-700 mb-3 whitespace-pre-wrap";
+        description.className = "text-sm text-slate-700 mb-3 whitespace-pre-wrap";
         description.textContent = item.description || "Açıklama yok.";
 
         const submitter = document.createElement("p");
         submitter.className = "text-xs text-slate-500 mb-3";
-        submitter.textContent =
-            "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
+        submitter.textContent = "Gönderen: " + (item.submitter_name || "Belirtilmemiş");
 
         const photoContainer = document.createElement("div");
         photoContainer.className = "mb-4";
@@ -264,7 +622,6 @@ async function loadSubmissions() {
             const photoStatus = document.createElement("p");
             photoStatus.className = "text-xs text-slate-500 mt-2";
             photoStatus.textContent = "Fotoğraf yükleniyor...";
-
             photoContainer.append(photoImage, photoStatus);
 
             const photoUrl = await getPhotoUrl(item.photo_path);
@@ -300,21 +657,11 @@ async function loadSubmissions() {
         );
 
         actions.append(approveButton, rejectButton);
-        card.append(
-            title,
-            address,
-            description,
-            submitter,
-            photoContainer,
-            actions
-        );
-
+        card.append(title, address, description, submitter, photoContainer, actions);
         submissionsList.appendChild(card);
     }
 }
 
-
-// ÖNERİYİ ONAYLA / REDDET
 async function reviewSubmission(id, action, button) {
     const question = action === "approve"
         ? "Bu mekân önerisini onaylamak istiyor musunuz?"
@@ -341,23 +688,16 @@ async function reviewSubmission(id, action, button) {
     panelMessage.textContent = action === "approve"
         ? "Öneri onaylandı ve yayındaki mekânlara eklendi."
         : "Öneri reddedildi.";
-
     panelMessage.className = "text-sm mt-4 text-blue-800";
 
     await loadSubmissions();
-
-    if (action === "approve") {
-        await loadApprovedPlaces();
-    }
+    if (action === "approve") await loadApprovedPlaces();
 }
 
-
-// YAYINDAKİ MEKÂNLARI YÜKLE
 async function loadApprovedPlaces() {
-    approvedPlacesList.innerHTML = "";
+    approvedPlacesList.replaceChildren();
     approvedMessage.textContent = "Yayındaki mekânlar yükleniyor...";
     approvedMessage.className = "text-sm mt-4 text-slate-500";
-
     document.getElementById("approvedCountText").textContent = "";
 
     const { data, error } = await db
@@ -374,11 +714,10 @@ async function loadApprovedPlaces() {
     }
 
     approvedMessage.textContent = "";
-
     document.getElementById("approvedCountText").textContent =
-        data.length + " yayındaki mekân";
+        `${data.length} yayındaki mekân`;
 
-    if (data.length === 0) {
+    if (!data.length) {
         approvedPlacesList.innerHTML = `
             <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
                 <p class="text-slate-500">Henüz yayında mekân bulunmuyor.</p>
@@ -388,8 +727,7 @@ async function loadApprovedPlaces() {
 
     for (const item of data) {
         const card = document.createElement("article");
-        card.className =
-            "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
+        card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
 
         const title = document.createElement("h4");
         title.className = "font-bold text-lg text-blue-950 mb-3";
@@ -397,12 +735,10 @@ async function loadApprovedPlaces() {
 
         const address = document.createElement("p");
         address.className = "text-sm text-slate-600 mb-2";
-        address.textContent =
-            "Adres: " + (item.address || "Belirtilmemiş");
+        address.textContent = "Adres: " + (item.address || "Belirtilmemiş");
 
         const description = document.createElement("p");
-        description.className =
-            "text-sm text-slate-700 mb-4 whitespace-pre-wrap";
+        description.className = "text-sm text-slate-700 mb-4 whitespace-pre-wrap";
         description.textContent = item.description || "Açıklama yok.";
 
         const photoContainer = document.createElement("div");
@@ -417,7 +753,6 @@ async function loadApprovedPlaces() {
             const photoStatus = document.createElement("p");
             photoStatus.className = "text-xs text-slate-500 mt-2";
             photoStatus.textContent = "Fotoğraf yükleniyor...";
-
             photoContainer.append(photoImage, photoStatus);
 
             const photoUrl = await getPhotoUrl(item.photo_path);
@@ -437,7 +772,6 @@ async function loadApprovedPlaces() {
         deleteButton.textContent = "Mekânı Sil";
         deleteButton.className =
             "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
-
         deleteButton.addEventListener("click", () =>
             deleteApprovedPlace(item, deleteButton)
         );
@@ -447,8 +781,6 @@ async function loadApprovedPlaces() {
     }
 }
 
-
-// YAYINDAKİ MEKÂNI SİL
 async function deleteApprovedPlace(item, button) {
     const confirmed = confirm(
         '"' + (item.place_name || "Bu mekân") +
@@ -459,31 +791,23 @@ async function deleteApprovedPlace(item, button) {
 
     button.disabled = true;
     button.textContent = "Siliniyor...";
-
     approvedMessage.textContent = "Silme işlemi gerçekleştiriliyor...";
     approvedMessage.className = "text-sm mt-4 text-slate-500";
 
-    // Önce güvenli silme RPC fonksiyonunu çalıştır.
     const { error: deleteError } = await db.rpc(
         "admin_delete_approved_place",
-        {
-            p_approved_place_id: item.id
-        }
+        { p_approved_place_id: item.id }
     );
 
     if (deleteError) {
-        approvedMessage.textContent =
-            "Mekân silinemedi: " + deleteError.message;
+        approvedMessage.textContent = "Mekân silinemedi: " + deleteError.message;
         approvedMessage.className = "text-sm mt-4 text-red-600";
-
         button.disabled = false;
         button.textContent = "Mekânı Sil";
-
         console.error("Mekân silme hatası:", deleteError);
         return;
     }
 
-    // Kayıt silindikten sonra fotoğraf dosyasını da silmeyi dene.
     let photoWarning = "";
 
     if (item.photo_path) {
@@ -500,8 +824,7 @@ async function deleteApprovedPlace(item, button) {
     }
 
     if (photoWarning) {
-        approvedMessage.textContent =
-            "Mekân kaydı silindi." + photoWarning;
+        approvedMessage.textContent = "Mekân kaydı silindi." + photoWarning;
         approvedMessage.className = "text-sm mt-4 text-amber-700";
     } else {
         approvedMessage.textContent = "Mekân başarıyla silindi.";
@@ -511,40 +834,29 @@ async function deleteApprovedPlace(item, button) {
     await loadApprovedPlaces();
 }
 
+document.getElementById("refreshButton")
+    .addEventListener("click", loadSubmissions);
 
-// YENİLEME BUTONLARI
-document.getElementById("refreshButton").addEventListener(
-    "click",
-    loadSubmissions
-);
+document.getElementById("refreshApprovedButton")
+    .addEventListener("click", loadApprovedPlaces);
 
-document.getElementById("refreshApprovedButton").addEventListener(
-    "click",
-    loadApprovedPlaces
-);
+document.getElementById("communityRefresh")
+    ?.addEventListener("click", loadCommunityPending);
 
+document.getElementById("communityApprovedRefresh")
+    ?.addEventListener("click", loadCommunityApproved);
 
-// ÇIKIŞ
-document.getElementById("logoutButton").addEventListener(
-    "click",
-    async function() {
+document.getElementById("logoutButton")
+    .addEventListener("click", async function() {
         await db.auth.signOut();
         showLogin("Güvenli çıkış yapıldı.");
-    }
-);
+    });
 
-
-// OTURUM DEĞİŞİKLİĞİ
-db.auth.onAuthStateChange((event, session) => {
-    if (session) {
-        showPanel();
-    } else {
-        showLogin();
-    }
+db.auth.onAuthStateChange((_event, session) => {
+    if (session) showPanel();
+    else showLogin();
 });
 
-
-// SAYFA AÇILDIĞINDA OTURUMU KONTROL ET
 (async function initialize() {
     const { data, error } = await db.auth.getSession();
 
@@ -553,72 +865,10 @@ db.auth.onAuthStateChange((event, session) => {
         return;
     }
 
-    if (data.session) {
-        showPanel();
-    } else {
-        showLogin();
-    }
+    if (data.session) showPanel();
+    else showLogin();
 })();
 </script>
-<script>
-async function loadCommunityPending() {
-  const list = document.getElementById("communityPending");
-  const message = document.getElementById("communityMessage");
-  const count = document.getElementById("communityCount");
-  if (!list || !message || !count || !db) return;
-  list.replaceChildren(); message.textContent = "Katkılar yükleniyor…"; count.textContent = "";
-  const { data, error } = await db.from("community_contributions")
-    .select("id,contribution_type,place_id,place_name,brand,product_name,experience,price_text,purchased_from,author_name,photo_paths,created_at")
-    .eq("status", "pending").order("created_at", { ascending: true });
-  if (error) { message.textContent = "Katkılar yüklenemedi: " + error.message; message.className = "text-sm mt-4 text-red-600"; return; }
-  count.textContent = `${data.length} bekleyen katkı`;
-  message.textContent = "";
-  if (!data.length) { message.textContent = "Bekleyen yorum veya ürün önerisi yok."; return; }
-  for (const item of data) {
-    const card = document.createElement("article");
-    card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm";
-    const title = document.createElement("h4"); title.className = "font-bold text-lg text-blue-950 mb-2";
-    title.textContent = item.contribution_type === "product"
-      ? `Ürün: ${item.brand} — ${item.product_name}`
-      : `Mekân yorumu: ${item.place_name || "Mekân"}`;
-    const body = document.createElement("p"); body.className = "text-sm whitespace-pre-wrap mb-3"; body.textContent = item.experience;
-    const details = document.createElement("p"); details.className = "text-xs text-slate-500 mb-3";
-    details.textContent = [item.author_name || "Ziyaretçi", item.price_text, item.purchased_from,
-      new Date(item.created_at).toLocaleString("tr-TR")].filter(Boolean).join(" · ");
-    card.append(title, body, details);
-    for (const path of item.photo_paths || []) {
-      const { data: photo, error: photoError } = await db.storage.from("place-photos").createSignedUrl(path, 600);
-      if (!photoError && photo?.signedUrl) {
-        const img = document.createElement("img"); img.src = photo.signedUrl; img.alt = "Katkı fotoğrafı";
-        img.className = "inline-block h-32 w-32 rounded-lg object-cover mr-2 mb-3"; card.append(img);
-      }
-    }
-    const actions = document.createElement("div"); actions.className = "flex gap-3";
-    for (const [action, label] of [["approve", "Onayla"], ["reject", "Reddet"]]) {
-      const button = document.createElement("button"); button.type = "button"; button.textContent = label;
-      button.className = action === "approve"
-        ? "bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 font-semibold"
-        : "bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-xl px-5 py-2 font-semibold";
-      button.addEventListener("click", async () => {
-        if (!confirm(action === "approve" ? "Bu katkı yayımlansın mı?" : "Bu katkı reddedilsin mi?")) return;
-        button.disabled = true;
-        const { error: reviewError } = await db.rpc("admin_review_contribution", {
-          p_contribution_id: item.id, p_action: action
-        });
-        if (reviewError) { message.textContent = "İşlem başarısız: " + reviewError.message; message.className = "text-sm mt-4 text-red-600"; button.disabled = false; return; }
-        message.textContent = action === "approve" ? "Katkı yayımlandı." : "Katkı reddedildi.";
-        message.className = "text-sm mt-4 text-blue-800";
-        await loadCommunityPending();
-      });
-      actions.append(button);
-    }
-    card.append(actions); list.append(card);
-  }
-}
-document.getElementById("communityRefresh")?.addEventListener("click", loadCommunityPending);
-db.auth.onAuthStateChange((_event, session) => { if (session) loadCommunityPending(); });
-</script>
-
 
 </body>
 </html>
