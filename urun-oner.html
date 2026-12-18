@@ -108,6 +108,18 @@
     </section>
 </main>
 
+<dialog id="productPhotoDialog"
+    class="m-auto h-fit w-[95vw] max-w-5xl max-h-[95vh] bg-transparent p-0 backdrop:bg-slate-950/80">
+    <div class="relative rounded-2xl bg-slate-950 p-3">
+        <button id="closeProductPhoto" type="button" aria-label="Fotoğrafı kapat"
+            class="absolute right-5 top-5 z-10 h-10 w-10 rounded-full bg-white text-2xl font-bold text-slate-900 shadow">
+            ×
+        </button>
+        <img id="fullProductPhoto" alt="Büyütülmüş ürün fotoğrafı"
+            class="mx-auto max-h-[88vh] max-w-full rounded-xl object-contain">
+    </div>
+</dialog>
+
 <footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-400 py-6">
     Gluten Dedektifi • Ücretsiz Bilgilendirme Rehberi
 </footer>
@@ -120,6 +132,29 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const form = document.getElementById("productForm");
 const photoInput = document.getElementById("photos");
 const message = document.getElementById("formMessage");
+
+const photoDialog = document.getElementById("productPhotoDialog");
+const fullProductPhoto = document.getElementById("fullProductPhoto");
+
+function openProductPhoto(src, alt) {
+    fullProductPhoto.src = src;
+    fullProductPhoto.alt = alt;
+    photoDialog.showModal();
+}
+
+document.getElementById("closeProductPhoto").addEventListener("click", () => {
+    photoDialog.close();
+});
+
+photoDialog.addEventListener("click", event => {
+    if (event.target === photoDialog) {
+        photoDialog.close();
+    }
+});
+
+photoDialog.addEventListener("close", () => {
+    fullProductPhoto.removeAttribute("src");
+});
 
 document.getElementById("openProductForm").addEventListener("click", () => {
     const target = document.getElementById("productFormCard");
@@ -257,7 +292,20 @@ async function loadProducts() {
         mainImage.alt = `${item.brand || ""} ${item.product_name || "ürün"} fotoğrafı`;
         mainImage.loading = "lazy";
         mainImage.className = "w-full h-36 rounded-xl object-cover bg-slate-100";
-        gallery.appendChild(mainImage);
+        mainImage.classList.add("hidden");
+
+        const enlargeButton = document.createElement("button");
+        enlargeButton.type = "button";
+        enlargeButton.className = "hidden block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-200";
+        enlargeButton.setAttribute("aria-label", "Ürün fotoğrafını büyüt");
+        enlargeButton.appendChild(mainImage);
+        gallery.appendChild(enlargeButton);
+
+        enlargeButton.addEventListener("click", () => {
+            if (mainImage.dataset.photoReady === "true") {
+                openProductPhoto(mainImage.src, mainImage.alt);
+            }
+        });
 
         const photoPaths = (item.photo_paths || []).slice(0, 2);
         const photoUrls = [];
@@ -275,6 +323,9 @@ async function loadProducts() {
 
         if (photoUrls.length) {
             mainImage.src = photoUrls[0];
+            mainImage.dataset.photoReady = "true";
+            mainImage.classList.remove("hidden");
+            enlargeButton.classList.remove("hidden");
 
             if (photoUrls.length > 1) {
                 const switchPhoto = document.createElement("button");
@@ -295,8 +346,6 @@ async function loadProducts() {
                 gallery.appendChild(switchPhoto);
             }
         } else {
-            mainImage.classList.add("hidden");
-
             const noPhoto = document.createElement("div");
             noPhoto.className = "flex h-36 items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-400";
             noPhoto.textContent = "Fotoğraf yok";
@@ -313,16 +362,24 @@ async function loadProducts() {
         body.className = "text-sm text-slate-700 mt-2 whitespace-pre-wrap";
         body.textContent = item.experience;
 
+        const price = document.createElement("p");
+        price.className = "mt-3 inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-base font-bold text-emerald-900";
+        price.textContent = `Fiyat: ${item.price_text || ""}`;
+
         const meta = document.createElement("p");
         meta.className = "text-xs text-slate-500 mt-3";
         meta.textContent = [
             item.author_name || "Anonim",
-            item.price_text,
             item.purchased_from,
             new Date(item.created_at).toLocaleDateString("tr-TR")
         ].filter(Boolean).join(" · ");
 
-        content.append(title, body, meta);
+        content.append(title);
+        if (item.price_text) {
+            content.append(price);
+        }
+        content.append(body, meta);
+
         card.append(gallery, content);
         root.append(card);
     }
