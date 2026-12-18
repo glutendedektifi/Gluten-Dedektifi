@@ -364,7 +364,9 @@ async function loadProducts() {
 
         const price = document.createElement("p");
        
-        price.textContent = `Fprice.className = "mt-3 inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-lg font-bold text-emerald-900";iyat: ${item.price_text || ""}`;
+       price.className = "mt-3 inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 font-bold text-emerald-900";
+price.style.fontSize = "20px";
+price.textContent = `Fiyat: ${item.price_text || ""}`;
 
         const meta = document.createElement("p");
         meta.className = "text-xs text-slate-500 mt-3";
